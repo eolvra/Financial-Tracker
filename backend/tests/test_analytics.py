@@ -104,3 +104,27 @@ def test_cycle_alignment():
     month0 = dict((m, v) for m, v in rec["points"])[0]
     assert month0 == pytest.approx(100.0)
     assert out["series"][-1]["id"] == "latest"
+
+
+def test_scale_growth_does_not_create_outliers_or_sharp_moves():
+    """A series that grew 20x over decades: ordinary % moves today are not flagged."""
+    import numpy as np
+    import pandas as pd
+    from app.analytics.callouts import card_callouts
+    from app.analytics.stats import summarize
+    from app.pipeline.validate import find_outliers
+
+    idx = pd.date_range("1980-01-01", periods=540, freq="MS")
+    t = np.arange(len(idx))
+    s = pd.Series(10 * np.exp(0.0056 * t + 0.03 * np.sin(t / 2.0)), index=idx)  # ~20x growth, steady % swings
+    assert find_outliers(s, "Index 1982=100") == []
+    summ = summarize(s, "m", "Index 1982=100", "level")
+    assert summ["trend_3m"]["move_basis"] == "percent"
+    card = {"key": "k", "name": "K", "units_short": "Index", "summary": summ, "status": "current"}
+    assert not [c for c in card_callouts(card, s) if c["kind"] == "move"]
+    # A genuine 30% drop in 3 months is still called out, with the percent shown.
+    s2 = s.copy()
+    s2.iloc[-3:] = s.iloc[-4] * np.array([0.85, 0.75, 0.70])
+    card2 = {**card, "summary": summarize(s2, "m", "Index 1982=100", "level")}
+    moves = [c for c in card_callouts(card2, s2) if c["kind"] == "move"]
+    assert moves and "%" in moves[0]["text"] and "last 10 years" in moves[0]["text"]

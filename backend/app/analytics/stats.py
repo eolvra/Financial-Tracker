@@ -133,21 +133,32 @@ def summarize(s: pd.Series, freq: str, units: str | None = None, basis: str = "l
     out["history"] = windows
 
     # Trend over ~3 months, judged against how much this series normally moves in 3 months.
+    # For positive level series (prices, FX, dollar amounts) moves are measured in percent so that
+    # decades when the series was much smaller do not make today's moves look outsized; rates and
+    # spreads use percentage-point moves. "Typical" is the median absolute move over the last
+    # 10 years (or the full record if shorter).
     d3, v3 = _lookback(x, HORIZONS["3m"], freq)
     if v3 is not None:
-        moves = (x - value_at_offset(x, HORIZONS["3m"], freq)).dropna()
+        base = value_at_offset(x, HORIZONS["3m"], freq)
+        pct_basis = (not rate_like) and bool((x > 0).all())
+        moves = ((x / base - 1) * 100 if pct_basis else (x - base)).dropna()
+        moves = moves[moves.index > latest_date - pd.DateOffset(years=10)]
         typical = float(moves.abs().median()) if len(moves) > 10 else None
         delta = latest - v3
+        delta_basis = (latest / v3 - 1) * 100 if pct_basis and v3 else delta
         if typical:
-            if abs(delta) < 0.5 * typical:
+            if abs(delta_basis) < 0.5 * typical:
                 trend = "flat"
             else:
                 trend = "rising" if delta > 0 else "falling"
             out["trend_3m"] = {
                 "direction": trend,
                 "change": _f(delta),
+                "move_basis": "percent" if pct_basis else "level",
+                "move": _f(delta_basis),
                 "typical_3m_move": _f(typical),
-                "rule": "Rising/falling if the 3-month change exceeds half the median absolute 3-month change in this series' history.",
+                "rule": "Rising/falling if the 3-month move exceeds half the median absolute 3-month move over the last 10 years"
+                        + (" (moves measured in percent)." if pct_basis else "."),
             }
     out["percentile_basis"] = "level"
     if basis == "yoy" and not rate_like:

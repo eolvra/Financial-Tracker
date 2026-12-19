@@ -871,6 +871,8 @@
   units: "Index 1982-1984=100"
   units_short: "Index"
   better: "down"
+  available: false
+  unavailable_reason: "FRED rejected series CUSR0000SETE (HTTP 400, series does not exist) on 2026-12-19. The index is published by BLS (item SETE); it will come from the BLS connector in Phase 2."
 - key: "cpi_recreation"
   name: "CPI - Recreation"
   source: "fred"

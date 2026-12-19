@@ -136,7 +136,7 @@ export default function IndicatorPage() {
                   ))}
                 </tbody>
               </table>
-              {s.trend_3m && <div className="text-[12px] muted mt-2">3-month trend: <b>{s.trend_3m.direction}</b> ({fmtNum(s.trend_3m.change)} vs a typical 3-month move of {fmtNum(s.trend_3m.typical_3m_move)}). <span className="faint">{s.trend_3m.rule}</span></div>}
+              {s.trend_3m && <div className="text-[12px] muted mt-2">3-month trend: <b>{s.trend_3m.direction}</b> ({s.trend_3m.move_basis === "percent" ? `${fmtNum(s.trend_3m.move ?? s.trend_3m.change)}%` : fmtNum(s.trend_3m.change)} vs a typical 3-month move of {fmtNum(s.trend_3m.typical_3m_move)}{s.trend_3m.move_basis === "percent" ? "%" : ""}). <span className="faint">{s.trend_3m.rule}</span></div>}
             </Panel>
             <Panel title="About this indicator">
               <dl className="text-[12.5px] leading-relaxed flex flex-col gap-2">

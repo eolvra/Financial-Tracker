@@ -55,7 +55,7 @@ export interface Summary {
   change_basis?: "percent" | "percentage points";
   changes?: Record<string, Change>;
   history?: Record<string, WindowStats>;
-  trend_3m?: { direction: string; change: number; typical_3m_move: number; rule: string };
+  trend_3m?: { direction: string; change: number; move?: number; move_basis?: "percent" | "level"; typical_3m_move: number; rule: string };
   interpretation?: string | null;
   percentile_basis?: "level" | "yoy";
   yoy?: { latest: number; date: string; history: Record<string, WindowStats> };

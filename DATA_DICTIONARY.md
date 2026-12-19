@@ -201,7 +201,7 @@ _Widget: `category_inflation`._
 | `cpi_medical` | CPI - Medical Care | FRED [CPIMEDSL](https://fred.stlouisfed.org/series/CPIMEDSL) | Index 1982-1984=100 | Monthly |  |
 | `cpi_medical_services` | CPI - Medical Care Services | FRED [CUSR0000SAM2](https://fred.stlouisfed.org/series/CUSR0000SAM2) | Index 1982-1984=100 | Monthly |  |
 | `cpi_education_communication` | CPI - Education and Communication | FRED [CUSR0000SAE1](https://fred.stlouisfed.org/series/CUSR0000SAE1) | Index Dec 1997=100 | Monthly | _Limitations:_ Begins 1993. BLS publishes education alone in separate series (to be added). |
-| `cpi_motor_insurance` | CPI - Motor Vehicle Insurance | FRED [CUSR0000SETE](https://fred.stlouisfed.org/series/CUSR0000SETE) | Index 1982-1984=100 | Monthly |  |
+| `cpi_motor_insurance` | CPI - Motor Vehicle Insurance | — (no free source identified yet) | Index 1982-1984=100 | Monthly | **Unavailable.** FRED rejected series CUSR0000SETE (HTTP 400, series does not exist) on 2026-12-19. The index is published by BLS (item SETE); it will come from the BLS connector in Phase 2. |
 | `cpi_recreation` | CPI - Recreation | FRED [CPIRECSL](https://fred.stlouisfed.org/series/CPIRECSL) | Index Dec 1997=100 | Monthly | _Limitations:_ Begins 1993. |
 | `cpi_apparel` | CPI - Apparel | FRED [CPIAPPSL](https://fred.stlouisfed.org/series/CPIAPPSL) | Index 1982-1984=100 | Monthly |  |
 | `cpi_other` | CPI - Other Goods and Services | FRED [CPIOGSSL](https://fred.stlouisfed.org/series/CPIOGSSL) | Index 1982-1984=100 | Monthly |  |
@@ -393,4 +393,4 @@ _Widget: `decision_tools`._
 | `ust_20y` | 20-Year Treasury Constant Maturity Yield | [DGS20](https://fred.stlouisfed.org/series/DGS20) | Percent | Daily |
 
 ---
-141 catalog entries; 128 available from integrated sources.
+141 catalog entries; 127 available from integrated sources.

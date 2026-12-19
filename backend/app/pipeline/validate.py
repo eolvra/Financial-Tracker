@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from app.analytics.transforms import is_rate_like
 from app.connectors.base import RawObservation
 from app.pipeline.status import freq_code
 
@@ -98,14 +99,24 @@ def find_gaps(s: pd.Series, frequency: str | None) -> list[Finding]:
     ]
 
 
-def find_outliers(s: pd.Series) -> list[Finding]:
-    """Flag unusually large recent changes using a robust (median/MAD) z-score."""
+def find_outliers(s: pd.Series, units: str | None = None) -> list[Finding]:
+    """Flag unusually large recent changes using a robust (median/MAD) z-score.
+
+    Positive level series (prices, indexes, amounts) are judged on percent changes, and the
+    reference is the last 10 years, so that a series that has grown many times over (an index
+    since 1913, say) is not flagged for ordinary moves at today's scale. Rates and spreads use
+    plain differences.
+    """
     x = s.dropna()
     if len(x) < 30:
         return []
-    changes = x.diff().dropna()
-    med = changes.median()
-    mad = (changes - med).abs().median()
+    pct = not is_rate_like(units) and bool((x > 0).all())
+    changes = (x.pct_change() * 100 if pct else x.diff()).dropna()
+    ref = changes[changes.index > changes.index[-1] - pd.DateOffset(years=10)]
+    if len(ref) < 30:
+        ref = changes
+    med = ref.median()
+    mad = (ref - med).abs().median()
     if mad == 0 or np.isnan(mad):
         return []
     z = 0.6745 * (changes - med) / mad
@@ -116,8 +127,8 @@ def find_outliers(s: pd.Series) -> list[Finding]:
             Finding(
                 "outlier",
                 "warning",
-                f"Change on {ts.date()} ({changes[ts]:+.4g}) is unusually large compared with this "
-                f"series' history (robust z = {zval:.1f}). Flag only; value is kept as published.",
+                f"Change on {ts.date()} ({changes[ts]:+.4g}{'%' if pct else ''}) is unusually large compared with this "
+                f"series' last 10 years (robust z = {zval:.1f}). Flag only; value is kept as published.",
                 observation_date=ts.date(),
                 context={"change": float(changes[ts]), "robust_z": float(zval)},
             )
@@ -178,6 +189,6 @@ def run_checks(
     findings = find_duplicates(rows, vintage)
     findings += find_missing_values(current)
     findings += find_gaps(current, frequency)
-    findings += find_outliers(current)
+    findings += find_outliers(current, units)
     findings += find_unexpected_values(current.dropna(), units)
     return findings

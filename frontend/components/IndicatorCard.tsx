@@ -44,8 +44,10 @@ export default function IndicatorCard({ card }: { card: Card }) {
   const yoy = s.changes?.["1y"];
   const short = card.frequency_code === "a" ? undefined : s.changes?.[card.frequency_code === "d" ? "1m" : "prev"] ?? s.changes?.["prev"];
   const basis = s.change_basis === "percentage points" ? "pp" : "pct";
-  const pctl = (s.history?.["20y"] ?? s.history?.["10y"] ?? s.history?.full)?.percentile;
-  const pctlLabel = s.history?.["20y"] ? "20y" : s.history?.["10y"] ? "10y" : "all";
+  const hist = s.percentile_basis === "yoy" && s.yoy ? s.yoy.history : s.history;
+  const pctl = (hist?.["20y"] ?? hist?.["10y"] ?? hist?.full)?.percentile;
+  const pctlLabel = hist?.["20y"] ? "20y" : hist?.["10y"] ? "10y" : "all";
+  const pctlPrefix = s.percentile_basis === "yoy" && s.yoy ? "YoY " : "";
   const shortLabel = card.frequency_code === "d" ? "1M" : card.frequency_code === "w" ? "1W" : card.frequency_code === "m" ? "1M" : card.frequency_code === "q" ? "1Q" : "1Y";
   return (
     <Link href={`/indicators/${card.key}`} className="card p-3 flex flex-col gap-1.5 hover:border-[var(--accent)] transition-colors">
@@ -69,8 +71,8 @@ export default function IndicatorCard({ card }: { card: Card }) {
           </span>
         )}
         {pctl !== null && pctl !== undefined && (
-          <span className="muted" title={`Percentile of the latest reading within the past ${pctlLabel} of history`}>
-            {ordinal(pctl)} pct ({pctlLabel})
+          <span className="muted" title={pctlPrefix ? `The latest 12-month change ranks at this percentile of 12-month changes over the past ${pctlLabel}. Trending series are ranked by their pace of change, not their level.` : `Percentile of the latest reading within the past ${pctlLabel} of history`}>
+            {pctlPrefix}{ordinal(pctl)} pct ({pctlLabel})
           </span>
         )}
       </div>

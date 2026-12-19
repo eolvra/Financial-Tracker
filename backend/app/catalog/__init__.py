@@ -41,6 +41,7 @@ class IndicatorDef:
     listing: str = "official"  # official | commercial | model
     fx_quote: str | None = None
     better: str = "none"
+    percentile_basis: str | None = None  # level | yoy; None = derive from units
     dashboards: tuple[str, ...] = field(default_factory=tuple)
 
     @property
@@ -54,8 +55,31 @@ class IndicatorDef:
         return None
 
     @property
+    def basis(self) -> str:
+        """Compare the level with history, or the year-over-year change?
+
+        Trending series (price indexes, dollar amounts, counts that grow with the economy)
+        sit near their historical maximum most of the time, so their *level* percentile says
+        little. For those the platform ranks the year-over-year % change instead.
+        """
+        if self.percentile_basis:
+            return self.percentile_basis
+        return default_basis(self.units)
+
+    @property
     def value_type(self) -> ValueType:
         return ValueType.estimate if self.listing == "model" else ValueType.actual
+
+
+def default_basis(units: str | None) -> str:
+    import re
+
+    u = (units or "").lower()
+    if "percent" in u or "percentage point" in u:
+        return "level"
+    if re.search(r"=\s*100|dollars|millions|billions|thousands|\bunits\b|\blevel\b", u):
+        return "yoy"
+    return "level"
 
 
 def _load_yaml(name: str) -> Any:
@@ -114,6 +138,8 @@ def validate_catalog() -> list[str]:
             problems.append(f"{d.key}: unknown source {d.source}")
         if d.geography not in geos:
             problems.append(f"{d.key}: unknown geography {d.geography}")
+        if d.percentile_basis not in (None, "level", "yoy"):
+            problems.append(f"{d.key}: percentile_basis must be level or yoy")
         if d.frequency not in FREQUENCY_NAMES:
             problems.append(f"{d.key}: bad frequency {d.frequency}")
     dash = load_dashboards()

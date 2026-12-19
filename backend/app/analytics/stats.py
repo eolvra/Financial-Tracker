@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats as sps
 
-from app.analytics.transforms import is_rate_like, value_at_offset
+from app.analytics.transforms import apply_transform, is_rate_like, value_at_offset
 
 HORIZONS = {  # label -> offset
     "1m": pd.DateOffset(months=1),
@@ -69,7 +69,14 @@ def _lookback(s: pd.Series, offset: pd.DateOffset, freq: str) -> tuple[str | Non
     return cand.index[-1].date().isoformat(), _f(cand.iloc[-1])
 
 
-def summarize(s: pd.Series, freq: str, units: str | None = None) -> dict[str, Any]:
+def _primary_window(hist: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    for k, label in (("20y", "20 years"), ("10y", "10 years")):
+        if k in hist:
+            return label, hist[k]
+    return f"history since {hist['full']['start'][:4]}", hist["full"]
+
+
+def summarize(s: pd.Series, freq: str, units: str | None = None, basis: str = "level") -> dict[str, Any]:
     x = s.dropna()
     if x.empty:
         return {"available": False}
@@ -142,25 +149,58 @@ def summarize(s: pd.Series, freq: str, units: str | None = None) -> dict[str, An
                 "typical_3m_move": _f(typical),
                 "rule": "Rising/falling if the 3-month change exceeds half the median absolute 3-month change in this series' history.",
             }
+    out["percentile_basis"] = "level"
+    if basis == "yoy" and not rate_like:
+        yoy = apply_transform(x, "yoy_pct", freq).dropna()
+        if len(yoy) >= 3:
+            ylatest = float(yoy.iloc[-1])
+            yhist: dict[str, Any] = {"full": window_stats_for(yoy, ylatest)}
+            ylast = yoy.index[-1]
+            for years in (10, 20, 30):
+                start = ylast - pd.DateOffset(years=years)
+                if yoy.index[0] <= start + pd.DateOffset(days=31):
+                    yhist[f"{years}y"] = window_stats_for(yoy[yoy.index > start], ylatest)
+            out["yoy"] = {"latest": ylatest, "date": ylast.date().isoformat(), "history": yhist}
+            out["percentile_basis"] = "yoy"
     out["interpretation"] = interpret(out)
     return out
+
+
+def window_stats_for(w: pd.Series, latest: float) -> dict[str, Any]:
+    p = percentile_rank(w, latest)
+    return {
+        "start": w.index[0].date().isoformat(), "n": int(len(w)), "mean": _f(w.mean()), "median": _f(w.median()),
+        "min": _f(w.min()), "min_date": w.idxmin().date().isoformat(),
+        "max": _f(w.max()), "max_date": w.idxmax().date().isoformat(),
+        "percentile": _f(p), "classification": classify_percentile(p),
+    }
 
 
 def interpret(summary: dict[str, Any]) -> str | None:
     """Plain-English, rule-based description. States facts about history only - no forecasts."""
     if not summary.get("available"):
         return None
-    hist = summary["history"]
-    w = hist.get("20y") or hist.get("10y") or hist["full"]
-    label = "20 years" if "20y" in hist else ("10 years" if "10y" in hist else f"history since {hist['full']['start'][:4]}")
-    p = w.get("percentile")
-    cls = w.get("classification")
-    if p is None:
-        return None
-    parts = [
-        f"The latest reading is higher than about {p:.0f}% of observations over the past {label} "
-        f"({'historically ' + cls if cls != 'normal' else 'within the normal middle range'})."
-    ]
+    if summary.get("percentile_basis") == "yoy":
+        y = summary["yoy"]
+        label, w = _primary_window(y["history"])
+        p, cls = w.get("percentile"), w.get("classification")
+        if p is None:
+            return None
+        parts = [
+            f"Over the latest 12 months it changed {y['latest']:+.1f}%. That pace is faster than about {p:.0f}% of "
+            f"12-month changes over the past {label} "
+            f"({'historically ' + cls if cls != 'normal' else 'within the normal middle range'}). "
+            "This series trends over time, so its pace of change is compared rather than its level."
+        ]
+    else:
+        label, w = _primary_window(summary["history"])
+        p, cls = w.get("percentile"), w.get("classification")
+        if p is None:
+            return None
+        parts = [
+            f"The latest reading is higher than about {p:.0f}% of observations over the past {label} "
+            f"({'historically ' + cls if cls != 'normal' else 'within the normal middle range'})."
+        ]
     tr = summary.get("trend_3m")
     if tr:
         if tr["direction"] == "flat":

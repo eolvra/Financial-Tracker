@@ -20,6 +20,7 @@ export interface IndicatorMeta {
   listing: "official" | "commercial" | "model";
   better: "up" | "down" | "none";
   fx_quote: string | null;
+  percentile_basis: "level" | "yoy";
   description: string | null;
   why_it_matters: string | null;
   limitations: string | null;
@@ -56,9 +57,12 @@ export interface Summary {
   history?: Record<string, WindowStats>;
   trend_3m?: { direction: string; change: number; typical_3m_move: number; rule: string };
   interpretation?: string | null;
+  percentile_basis?: "level" | "yoy";
+  yoy?: { latest: number; date: string; history: Record<string, WindowStats> };
 }
+export interface Callout { key: string; name: string; kind: string; text: string; score: number; direction?: "up" | "down" }
 export interface Card extends IndicatorMeta { summary: Summary; sparkline: [string, number][] }
 export type Point = [string, number | null];
-export interface Section { id: string; title: string; widget: string | null; cards: Card[] }
-export interface Dashboard { slug: string; title: string; short_title: string; purpose: string; sections: Section[] }
+export interface Section { id: string; title: string; widget: string | null; cards: Card[]; callouts: Callout[] }
+export interface Dashboard { slug: string; title: string; short_title: string; purpose: string; sections: Section[]; callouts: Callout[]; callout_rules: string }
 export interface Period { id: string; label: string; kind: "recession" | "market"; start: string; end: string; source: string }

@@ -32,23 +32,28 @@ be built out on.
 - Dashboard 1 (Markets): equities, VIX, full Treasury curve widget (today vs 1y/2y ago), curve spreads, real yields and breakevens, credit spreads, policy rate and Fed balance sheet, commodities, dollar, financial conditions, federal debt.
 - Dashboards 2–6 render all their FRED-available indicators with live data, plus: FX comparison (rebased, up to 8 countries, change table), CPI category cumulative increases (5/10/20/30y), headline vs core inflation, wages vs prices, purchasing-power calculator, recession panel, mortgage calculator.
 
+**Key call-outs** (added 2026-12-19, on request)
+- A "Key call-outs" box at the top of every dashboard, a smaller box in each section, and a cross-dashboard box on the Overview.
+- Rule-based only (`backend/app/analytics/callouts.py`): readings beyond the 95th/5th percentile of 20 years, highest/lowest in 5+ years, 3-month moves ≥2.5× typical, rates/spreads changing sign, stale or failed data. At most 2 per category in the ranked lists so one area cannot crowd out the rest. Each links to the indicator.
+- Trending series (price indexes, dollar amounts, payrolls, GDP levels …) are now ranked by their **12-month change** rather than their level, which was always near the 99th percentile and therefore misleading. Configurable per indicator with `percentile_basis` in the catalog.
+
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 35 backend tests (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 40 backend tests (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
 | Item | Status |
 |---|---|
-| Backend unit + API tests | **Pass** (35/35) on PostgreSQL 16 |
+| Backend unit + API tests | **Pass** (40/40) on PostgreSQL 16 |
 | Frontend type check and production build | **Pass** |
 | UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
-| **FRED integration against the live API** | **Not yet verified.** The build environment could not reach FRED. The first refresh on your machine is the verification: the Data quality page will list any series ID FRED rejects. |
-| `docker compose up` | **Not yet run** (no Docker daemon in the build environment). Dockerfiles follow standard patterns; first run on Windows may need small fixes. |
+| **FRED integration against the live API** | **Working** on the owner's Windows PC (2026-12-19): live values loaded (e.g. CPI Nov 2026, effective fed funds, mortgage rates). Full list of any rejected series IDs still to be reviewed on the Data quality page. |
+| `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Run the first live refresh, fix any rejected series IDs, mark FRED verified.
-2. Confirm the Docker stack on Windows.
+1. Review the first live refresh on the Data quality page and fix any series IDs FRED rejected.
+2. Push the code to a private GitHub repository.
 
 ## Outstanding tasks (by phase)
 - **Phase 2:** BLS, BEA, Treasury Fiscal Data, Census, FHFA (state/metro/county) connectors; gold via IMF; FOMC announcements timeline.

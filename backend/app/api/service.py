@@ -20,6 +20,7 @@ from app.pipeline.status import freq_code
 _cache: dict[tuple, pd.Series] = {}
 _lock = threading.Lock()
 _MAX_CACHE = 400
+_summary_cache: dict[tuple, dict] = {}
 
 
 def get_indicator(db: Session, key: str) -> Indicator:
@@ -90,6 +91,7 @@ def indicator_meta(ind: Indicator) -> dict[str, Any]:
         "listing": d.listing if d else "official",
         "better": d.better if d else "none",
         "fx_quote": d.fx_quote if d else None,
+        "percentile_basis": d.basis if d else "level",
         "description": ind.description,
         "why_it_matters": ind.why_it_matters,
         "limitations": ind.limitations,
@@ -113,10 +115,31 @@ def indicator_card(db: Session, ind: Indicator, spark_years: int = 5) -> dict[st
     if not ind.catalog_available or ind.last_observation_date is None:
         return {**meta, "summary": {"available": False}, "sparkline": []}
     s = full_series(db, ind)
-    summary = summarize(s, meta["frequency_code"], ind.units)
+    d = load_indicators().get(ind.key)
+    basis = d.basis if d else "level"
+    sk = (ind.id, ind.last_successful_update, basis)
+    summary = _summary_cache.get(sk)
+    if summary is None:
+        summary = summarize(s, meta["frequency_code"], ind.units, basis=basis)
+        if len(_summary_cache) > _MAX_CACHE:
+            _summary_cache.clear()
+        _summary_cache[sk] = summary
     recent = s[s.index >= (s.index.max() - pd.DateOffset(years=spark_years))] if len(s) else s
     return {**meta, "summary": summary, "sparkline": downsample_for_sparkline(recent)}
 
 
 def points(s: pd.Series) -> list[list]:
     return [[d.date().isoformat(), None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v)] for d, v in s.items()]
+
+
+def callouts_for(db: Session, cards: list[dict[str, Any]], inds: dict[str, Indicator], limit: int) -> list[dict[str, Any]]:
+    from app.analytics.callouts import card_callouts, rank, summarize_issues
+
+    found: list[dict[str, Any]] = []
+    for c in cards:
+        ind = inds.get(c["key"])
+        series = full_series(db, ind) if ind is not None and c.get("summary", {}).get("available") else None
+        found.extend(card_callouts(c, series))
+    ranked = rank([f for f in found if f["kind"] != "data"], limit)
+    issue = summarize_issues(cards)
+    return ranked + ([issue] if issue else [])

@@ -9,7 +9,9 @@ from app.analytics.finance import amortization_summary, purchasing_power
 from app.analytics.recession import recession_panel
 from app.analytics.stats import correlation, summarize
 from app.analytics.transforms import apply_transform
+from app.analytics.callouts import RULES
 from app.api.service import (
+    callouts_for,
     full_series,
     get_indicator,
     indicator_card,
@@ -33,12 +35,16 @@ def landing(db: Session = Depends(get_db)):
     groups = load_dashboards().get("landing", [])
     keys = sorted({k for g in groups for k in g["indicators"]})
     inds = indicators_by_key(db, keys)
-    return {
-        "groups": [
-            {"title": g["title"], "cards": [indicator_card(db, inds[k], spark_years=3) for k in g["indicators"] if k in inds]}
-            for g in groups
-        ]
-    }
+    out_groups = []
+    for g in groups:
+        cards = [indicator_card(db, inds[k], spark_years=3) for k in g["indicators"] if k in inds]
+        out_groups.append({"title": g["title"], "cards": cards, "callouts": callouts_for(db, cards, inds, 3)})
+    # Headline call-outs draw on every dashboard indicator, not only the landing cards.
+    all_keys = sorted({k for d in load_dashboards()["dashboards"] for s in d["sections"] for k in s["indicators"]})
+    all_inds = indicators_by_key(db, all_keys)
+    all_cards = [indicator_card(db, all_inds[k], spark_years=1) for k in all_keys if k in all_inds]
+    top = [c for c in callouts_for(db, all_cards, all_inds, 8) if c["kind"] != "data"]
+    return {"groups": out_groups, "callouts": top, "callout_rules": RULES}
 
 
 @router.get("/dashboards/{slug}")
@@ -49,12 +55,17 @@ def dashboard(slug: str, db: Session = Depends(get_db)):
     keys = sorted({k for s in dash["sections"] for k in s["indicators"]})
     inds = indicators_by_key(db, keys)
     sections = []
+    all_cards = []
     for s in dash["sections"]:
+        cards = [indicator_card(db, inds[k]) for k in s["indicators"] if k in inds]
+        all_cards.extend(cards)
         sections.append({
-            "id": s["id"], "title": s["title"], "widget": s.get("widget"),
-            "cards": [indicator_card(db, inds[k]) for k in s["indicators"] if k in inds],
+            "id": s["id"], "title": s["title"], "widget": s.get("widget"), "cards": cards,
+            "callouts": callouts_for(db, cards, inds, 3),
         })
-    return {k: dash[k] for k in ("slug", "title", "short_title", "purpose")} | {"sections": sections}
+    unique = list({c["key"]: c for c in all_cards}.values())
+    return {k: dash[k] for k in ("slug", "title", "short_title", "purpose")} | {
+        "sections": sections, "callouts": callouts_for(db, unique, inds, 5), "callout_rules": RULES}
 
 
 def _value_on_or_before(s: pd.Series, when: pd.Timestamp, max_days: int = 10) -> tuple[str | None, float | None]:

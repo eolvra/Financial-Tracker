@@ -10,11 +10,14 @@
 #                      platform can show "what was known at the time".
 # listing: commercial | official (default official) | model  -> shown on charts.
 # fx_quote: foreign_per_usd | usd_per_foreign  (exchange-rate quotation convention)
+# percentile_basis: level | yoy  -> rank the level, or the YoY % change, against history
+#                    (default: yoy for price indexes / dollar amounts / counts, else level).
 # better: up | down | none  -> which direction is generally favourable for households/
 #                              the economy; used only to colour changes, never to judge.
 
 # ---------------------------------------------------------------- equities
 - key: sp500
+  percentile_basis: yoy
   name: S&P 500 Index
   source: fred
   series_id: SP500
@@ -27,6 +30,7 @@
   why_it_matters: The most widely used gauge of large-cap U.S. stock prices and a large share of household and retirement wealth.
   limitations: FRED distributes this series under license from S&P Dow Jones Indices and only shows roughly the most recent 10 years of daily closes. It is a price index, so total return (with dividends) is higher. Longer history needs another source.
 - key: djia
+  percentile_basis: yoy
   name: Dow Jones Industrial Average
   source: fred
   series_id: DJIA
@@ -39,6 +43,7 @@
   why_it_matters: The oldest widely quoted U.S. stock average; useful as a cross-check on large caps.
   limitations: Price-weighted (high-priced shares dominate). FRED shows about the last 10 years under license.
 - key: nasdaq_composite
+  percentile_basis: yoy
   name: Nasdaq Composite Index
   source: fred
   series_id: NASDAQCOM
@@ -430,6 +435,7 @@
 
 # ---------------------------------------------------------------- commodities, dollar, conditions, debt
 - key: wti_oil
+  percentile_basis: level
   name: Crude Oil Price, WTI
   source: fred
   series_id: DCOILWTICO
@@ -442,6 +448,7 @@
   why_it_matters: Drives gasoline and energy inflation and affects household budgets directly.
   limitations: Spot price briefly went negative in April 2020; that is a real observation, not an error.
 - key: "brent_oil"
+  percentile_basis: level
   name: "Crude Oil Price, Brent - Europe"
   source: "fred"
   series_id: "DCOILBRENTEU"
@@ -460,6 +467,7 @@
   available: false
   unavailable_reason: The LBMA gold price series were withdrawn from FRED in 2022 (licensing). A free replacement (e.g. the IMF primary commodity price for gold, monthly) is planned for Phase 2 once verified.
 - key: dollar_broad
+  percentile_basis: level
   name: Nominal Broad U.S. Dollar Index
   source: fred
   series_id: DTWEXBGS
@@ -552,6 +560,7 @@
 
 # ---------------------------------------------------------------- currencies (dashboard 2)
 - key: "fx_cny"
+  percentile_basis: level
   name: "Chinese Yuan Renminbi to U.S. Dollar"
   source: "fred"
   series_id: "DEXCHUS"
@@ -564,6 +573,7 @@
   better: "none"
   limitations: "The renminbi is managed against a basket; movements are policy-influenced."
 - key: "fx_gbp"
+  percentile_basis: level
   name: "U.S. Dollars to U.K. Pound Sterling"
   source: "fred"
   series_id: "DEXUSUK"
@@ -575,6 +585,7 @@
   fx_quote: "usd_per_foreign"
   better: "none"
 - key: "fx_eur"
+  percentile_basis: level
   name: "U.S. Dollars to Euro"
   source: "fred"
   series_id: "DEXUSEU"
@@ -587,6 +598,7 @@
   better: "none"
   limitations: "Begins January 1999 with the euro."
 - key: "fx_jpy"
+  percentile_basis: level
   name: "Japanese Yen to U.S. Dollar"
   source: "fred"
   series_id: "DEXJPUS"
@@ -598,6 +610,7 @@
   fx_quote: "foreign_per_usd"
   better: "none"
 - key: "fx_cad"
+  percentile_basis: level
   name: "Canadian Dollars to U.S. Dollar"
   source: "fred"
   series_id: "DEXCAUS"
@@ -609,6 +622,7 @@
   fx_quote: "foreign_per_usd"
   better: "none"
 - key: "fx_chf"
+  percentile_basis: level
   name: "Swiss Francs to U.S. Dollar"
   source: "fred"
   series_id: "DEXSZUS"
@@ -620,6 +634,7 @@
   fx_quote: "foreign_per_usd"
   better: "none"
 - key: "fx_aud"
+  percentile_basis: level
   name: "U.S. Dollars to Australian Dollar"
   source: "fred"
   series_id: "DEXUSAL"
@@ -631,6 +646,7 @@
   fx_quote: "usd_per_foreign"
   better: "none"
 - key: "fx_inr"
+  percentile_basis: level
   name: "Indian Rupees to U.S. Dollar"
   source: "fred"
   series_id: "DEXINUS"
@@ -642,6 +658,7 @@
   fx_quote: "foreign_per_usd"
   better: "none"
 - key: "fx_brl"
+  percentile_basis: level
   name: "Brazilian Reals to U.S. Dollar"
   source: "fred"
   series_id: "DEXBZUS"
@@ -654,6 +671,7 @@
   better: "none"
   limitations: "Begins 1995 (the real was introduced in 1994)."
 - key: "fx_mxn"
+  percentile_basis: level
   name: "Mexican Pesos to U.S. Dollar"
   source: "fred"
   series_id: "DEXMXUS"
@@ -666,6 +684,7 @@
   better: "none"
   limitations: "Begins 1993 after the 1,000-to-1 peso redenomination."
 - key: us_reer
+  percentile_basis: level
   name: Real Broad Effective Exchange Rate for United States (BIS)
   source: fred
   series_id: RBUSBIS
@@ -1008,6 +1027,7 @@
   available: false
   unavailable_reason: Published by the National Association of Realtors; full history is not freely distributed via API. See DATA_SOURCES.md.
 - key: "housing_starts"
+  percentile_basis: level
   name: "Housing Starts - Total"
   source: "fred"
   series_id: "HOUST"
@@ -1018,6 +1038,7 @@
   better: "none"
   vintages: true
 - key: "building_permits"
+  percentile_basis: level
   name: "New Private Housing Units Authorized by Building Permits"
   source: "fred"
   series_id: "PERMIT"
@@ -1027,6 +1048,7 @@
   units_short: "k (SAAR)"
   better: "none"
 - key: "housing_completions"
+  percentile_basis: level
   name: "New Privately-Owned Housing Units Completed"
   source: "fred"
   series_id: "COMPUTSA"
@@ -1036,6 +1058,7 @@
   units_short: "k (SAAR)"
   better: "none"
 - key: "new_home_sales"
+  percentile_basis: level
   name: "New One Family Houses Sold"
   source: "fred"
   series_id: "HSN1F"
@@ -1054,6 +1077,7 @@
   units_short: "months"
   better: "none"
 - key: "existing_home_sales"
+  percentile_basis: level
   name: "Existing Home Sales"
   source: "fred"
   series_id: "EXHOSLUSM495S"
@@ -1082,6 +1106,7 @@
   units_short: "%"
   better: "none"
 - key: "active_listings"
+  percentile_basis: level
   name: "Active Listing Count (Realtor.com)"
   source: "fred"
   series_id: "ACTLISCOUUS"
@@ -1093,6 +1118,7 @@
   better: "none"
   limitations: "Commercial listing data from Realtor.com (not official statistics). Begins July 2016."
 - key: "new_listings"
+  percentile_basis: level
   name: "New Listing Count (Realtor.com)"
   source: "fred"
   series_id: "NEWLISCOUUS"
@@ -1115,6 +1141,7 @@
   better: "none"
   limitations: "Commercial listing data from Realtor.com. Begins July 2016."
 - key: "price_reduced_count"
+  percentile_basis: level
   name: "Price Reduced Count (Realtor.com)"
   source: "fred"
   series_id: "PRIREDCOUUS"
@@ -1226,6 +1253,7 @@
   units_short: "USD bn"
   better: "none"
 - key: "trade_balance"
+  percentile_basis: level
   name: "Trade Balance - Goods and Services"
   source: "fred"
   series_id: "BOPGSTB"
@@ -1300,6 +1328,7 @@
   units_short: "%"
   better: "up"
 - key: "job_openings"
+  percentile_basis: level
   name: "Job Openings (JOLTS)"
   source: "fred"
   series_id: "JTSJOL"
@@ -1367,6 +1396,7 @@
   units_short: "USD mn"
   better: "up"
 - key: "consumer_sentiment"
+  percentile_basis: level
   name: "University of Michigan Consumer Sentiment"
   source: "fred"
   series_id: "UMCSENT"
@@ -1377,6 +1407,7 @@
   better: "up"
   limitations: "FRED may lag the newest release by one month under the survey's licence; the Conference Board Consumer Confidence index is commercial and not included."
 - key: "business_confidence_oecd"
+  percentile_basis: level
   name: "Business Tendency Surveys - Manufacturing Confidence (OECD, U.S.)"
   source: "fred"
   series_id: "BSCICP03USM665S"

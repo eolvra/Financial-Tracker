@@ -60,7 +60,7 @@ Migrations: Alembic (`backend/alembic/versions`). `python -m app.cli init` = mig
 | `catalog/` | `sources.yaml`, `geographies.yaml`, `indicators.yaml`, `dashboards.yaml`, loader/validator/sync |
 | `connectors/` | `base.py` interface; `fred.py` (pagination, retries, rate limiting, ALFRED vintages with chunking + window merge, publisher lookup) |
 | `pipeline/` | `ingest.py` (fetch → store → validate → status, per-indicator commits), `validate.py` (checks), `status.py` (freshness rules) |
-| `analytics/` | `series.py` (load, as-of), `transforms.py` (date-matched YoY/period/annualized/rebased), `stats.py` (summary, percentiles, trend, interpretation, correlation), `cycles.py` (NBER recessions + market episodes, alignment), `recession.py` (signal panel), `finance.py` (mortgage, amortization, purchasing power) |
+| `analytics/` | `series.py` (load, as-of), `transforms.py` (date-matched YoY/period/annualized/rebased), `stats.py` (summary, percentiles, trend, interpretation, correlation), `cycles.py` (NBER recessions + market episodes, alignment), `recession.py` (signal panel), `callouts.py` (rule-based key call-outs), `finance.py` (mortgage, amortization, purchasing power) |
 | `api/` | `service.py` (serialization, cached series), `routes/` meta, indicators, dashboards (+ widget endpoints and calculators), quality, watchlists, admin |
 | `cli.py`, `worker.py`, `docs_gen.py` | Command line, scheduler, data-dictionary generator |
 

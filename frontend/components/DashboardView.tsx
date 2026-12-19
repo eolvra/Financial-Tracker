@@ -4,6 +4,7 @@ import type { Dashboard } from "@/lib/types";
 import IndicatorCard from "./IndicatorCard";
 import { ErrorBox, Loading, PageHeader } from "./Common";
 import { WIDGETS } from "./widgets";
+import Callouts from "./Callouts";
 
 export default function DashboardView({ slug }: { slug: string }) {
   const { data, error, loading } = useApi<Dashboard>(`/dashboards/${slug}`);
@@ -16,11 +17,13 @@ export default function DashboardView({ slug }: { slug: string }) {
       <PageHeader title={data.title} subtitle={data.purpose}
         right={<div className="text-[11px] faint text-right">{loaded} of {total} indicators have data<br />Click any card for history and analysis</div>} />
       <div className="flex flex-col gap-6">
+        <Callouts items={data.callouts} rules={data.callout_rules} />
         {data.sections.map((s) => {
           const Widget = s.widget ? WIDGETS[s.widget] : null;
           return (
             <section key={s.id}>
               <h2 className="text-[13px] uppercase tracking-wider muted font-semibold mb-2">{s.title}</h2>
+              {s.callouts?.length > 0 && <div className="mb-3"><Callouts items={s.callouts} title="Stands out in this section" compact /></div>}
               {Widget && <div className="mb-3"><Widget cards={s.cards} /></div>}
               {s.cards.length > 0 && (
                 <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>

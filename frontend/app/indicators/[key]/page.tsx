@@ -103,7 +103,26 @@ export default function IndicatorPage() {
             <TimeSeriesChart keys={[c.key]} defaultRange="20y" height={360} asOf={asOf || null} />
           </Panel>
           <div className="grid gap-3 lg:grid-cols-2">
-            <Panel title="Current reading vs history" note="Percentile = share of observations in the window below the latest value. Classification: ≥90 very high, ≥75 high, 25–75 normal, ≤25 low, ≤10 very low.">
+            <Panel title={s.percentile_basis === "yoy" ? "12-month change vs history" : "Current reading vs history"} note={<>Percentile = share of observations in the window below the latest value. Classification: ≥90 very high, ≥75 high, 25–75 normal, ≤25 low, ≤10 very low.{s.percentile_basis === "yoy" ? " This series trends upward over time, so the table ranks its year-over-year % change (derived) rather than its level." : ""}</>}>
+              {s.percentile_basis === "yoy" && s.yoy && (
+                <>
+                  <div className="text-[12px] muted mb-1">Latest 12-month change: <b className="num">{s.yoy.latest.toFixed(2)}%</b> ({fmtDate(s.yoy.date, c.frequency_code)})</div>
+                  <table className="data mb-3">
+                    <thead><tr><th>Window</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th><th>Percentile</th><th>Reading</th></tr></thead>
+                    <tbody>
+                      {Object.entries(s.yoy.history).map(([w, h]) => (
+                        <tr key={w}>
+                          <td>{w === "full" ? `All (since ${h.start.slice(0, 4)})` : `Last ${w.replace("y", " years")}`}</td>
+                          <td className="num">{fmtNum(h.mean)}%</td><td className="num">{fmtNum(h.median)}%</td>
+                          <td className="num" title={h.min_date}>{fmtNum(h.min)}%</td><td className="num" title={h.max_date}>{fmtNum(h.max)}%</td>
+                          <td className="num">{h.percentile === null ? "—" : ordinal(h.percentile)}</td><td>{h.classification}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="text-[11px] faint mb-1">Level of the series:</div>
+                </>
+              )}
               <table className="data">
                 <thead><tr><th>Window</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th><th>Percentile</th><th>Reading</th></tr></thead>
                 <tbody>

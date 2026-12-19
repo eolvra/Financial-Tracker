@@ -1,3 +1,6 @@
+# Fixed project name: keeps container and volume names (fip_pgdata) the same whatever the folder is called.
+name: fip
+
 # One command brings up the whole platform:  docker compose up -d --build
 # Browser: http://localhost:3000   API docs: http://localhost:8000/docs
 services:

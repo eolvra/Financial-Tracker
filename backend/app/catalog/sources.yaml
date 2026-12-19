@@ -1,0 +1,110 @@
+# Data providers. integration_status flips to "integrated" only once a connector exists
+# AND has been verified against the live API (development rule 16).
+- code: fred
+  name: FRED (Federal Reserve Economic Data)
+  organization: Federal Reserve Bank of St. Louis
+  homepage_url: https://fred.stlouisfed.org/
+  api_docs_url: https://fred.stlouisfed.org/docs/api/fred/
+  requires_api_key: true
+  integration_status: integrated
+  notes: >-
+    Aggregator of official series (BLS, BEA, Census, Federal Reserve, Treasury, Freddie Mac,
+    FHFA, S&P, ICE ...). Free API key. Each series keeps the original publisher's terms; some
+    licensed series (S&P 500, Dow Jones, ICE BofA) are limited to recent history on FRED.
+- code: alfred
+  name: ALFRED (Archival FRED)
+  organization: Federal Reserve Bank of St. Louis
+  homepage_url: https://alfred.stlouisfed.org/
+  api_docs_url: https://fred.stlouisfed.org/docs/api/fred/realtime_period.html
+  requires_api_key: true
+  integration_status: integrated
+  notes: Point-in-time (vintage) history served through the same FRED API using realtime periods.
+- code: bls
+  name: Bureau of Labor Statistics Public Data API
+  organization: U.S. Bureau of Labor Statistics
+  homepage_url: https://www.bls.gov/
+  api_docs_url: https://www.bls.gov/developers/
+  requires_api_key: false
+  integration_status: planned
+  notes: v2 API with a free registration key allows 500 queries/day and 20 years per request.
+- code: bea
+  name: Bureau of Economic Analysis API
+  organization: U.S. Bureau of Economic Analysis
+  homepage_url: https://www.bea.gov/
+  api_docs_url: https://apps.bea.gov/api/signup/
+  requires_api_key: true
+  integration_status: planned
+- code: treasury
+  name: Treasury Fiscal Data API
+  organization: U.S. Department of the Treasury
+  homepage_url: https://fiscaldata.treasury.gov/
+  api_docs_url: https://fiscaldata.treasury.gov/api-documentation/
+  requires_api_key: false
+  integration_status: planned
+- code: census
+  name: Census Bureau APIs
+  organization: U.S. Census Bureau
+  homepage_url: https://www.census.gov/data/developers.html
+  api_docs_url: https://www.census.gov/data/developers/guidance.html
+  requires_api_key: true
+  integration_status: planned
+- code: fhfa
+  name: FHFA House Price Index
+  organization: Federal Housing Finance Agency
+  homepage_url: https://www.fhfa.gov/data/hpi
+  api_docs_url: https://www.fhfa.gov/data/hpi/datasets
+  requires_api_key: false
+  integration_status: planned
+  notes: National and state HPI are also available through FRED; metro/county files are downloads.
+- code: hud
+  name: HUD User datasets
+  organization: U.S. Department of Housing and Urban Development
+  homepage_url: https://www.huduser.gov/portal/datasets/
+  api_docs_url: https://www.huduser.gov/portal/dataset/fmr-api.html
+  requires_api_key: true
+  integration_status: planned
+- code: freddiemac
+  name: Freddie Mac Primary Mortgage Market Survey
+  organization: Freddie Mac
+  homepage_url: https://www.freddiemac.com/pmms
+  api_docs_url: https://www.freddiemac.com/pmms
+  requires_api_key: false
+  integration_status: planned
+  notes: Currently consumed through FRED (MORTGAGE30US, MORTGAGE15US).
+- code: sec
+  name: SEC EDGAR APIs
+  organization: U.S. Securities and Exchange Commission
+  homepage_url: https://www.sec.gov/edgar
+  api_docs_url: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+  requires_api_key: false
+  integration_status: planned
+  notes: Company fundamentals (XBRL frames) for valuation/earnings work. Requires a descriptive User-Agent.
+- code: worldbank
+  name: World Bank Indicators API
+  organization: World Bank
+  homepage_url: https://data.worldbank.org/
+  api_docs_url: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+  requires_api_key: false
+  integration_status: planned
+- code: imf
+  name: IMF Data API
+  organization: International Monetary Fund
+  homepage_url: https://data.imf.org/
+  api_docs_url: https://data.imf.org/
+  requires_api_key: false
+  integration_status: planned
+- code: oecd
+  name: OECD Data Explorer API
+  organization: Organisation for Economic Co-operation and Development
+  homepage_url: https://data-explorer.oecd.org/
+  api_docs_url: https://data-explorer.oecd.org/
+  requires_api_key: false
+  integration_status: planned
+- code: bis
+  name: BIS Data Portal
+  organization: Bank for International Settlements
+  homepage_url: https://data.bis.org/
+  api_docs_url: https://data.bis.org/
+  requires_api_key: false
+  integration_status: planned
+  notes: Effective exchange rates; the US broad REER is currently consumed through FRED.

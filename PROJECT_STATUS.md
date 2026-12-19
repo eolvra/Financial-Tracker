@@ -1,0 +1,66 @@
+# Project Status
+
+_Last updated: 2026-12-19 · Milestone: **Phase 1 — foundation and first working dashboards**_
+
+The platform is **not complete**. This milestone is the foundation the six dashboards will
+be built out on.
+
+## Completed
+
+**Foundation (Phase 1)**
+- Project structure, Docker Compose (db, backend, worker, frontend), `.env` configuration, Windows PowerShell helpers.
+- PostgreSQL schema for all six dashboards (sources, geographies, indicators, bitemporal observations, refresh runs/logs, data-quality issues, watchlists) with an Alembic migration.
+- FastAPI application with ~30 endpoints and OpenAPI docs.
+- Next.js/TypeScript/Tailwind frontend: navigation for all six dashboards, overview page, indicator drill-down, data-quality page, watchlists, data-sources page; dark and light themes.
+
+**Data infrastructure (part of Phase 2)**
+- YAML indicator catalog: 141 entries across the six dashboards — 128 FRED series plus 13 explicitly unavailable items with reasons.
+- FRED connector: metadata, paginated observations, original publisher/release, rate limiting, retries, ALFRED vintage history (with chunking fallback).
+- Ingestion with revision preservation (old values never overwritten), retained history when FRED narrows a licensed window, per-indicator commits.
+- Validation on every run: duplicates, source-missing values, gaps in monthly/quarterly/annual series, robust outlier flags on recent changes, non-positive values in level series, metadata mismatches, source errors.
+- Quality statuses (current, delayed, stale, under revision, estimated, unavailable, not loaded).
+- Scheduler (worker): twice-daily refresh, weekly ALFRED sync, hourly status re-evaluation, initial load on first start.
+
+**Analytics (part of Phase 4)**
+- Date-matched transforms (YoY %, YoY change, period %, annualized, rebased, cumulative); rates change in percentage points.
+- Summary statistics: latest vs mean/median/min/max, percentiles over full/10/20/30-year windows, z-score, 3-month trend rule, plain-English historical context.
+- Cycle comparison against NBER recessions (1969–2020) and labelled market episodes (2000–02, 2007–09, 2020, 2022).
+- Recession monitor: yield curve (10Y–3M, 10Y–2Y), real-time Sahm rule, unemployment vs 12-month low, claims vs 52-week low (labelled heuristic), Chauvet-Piger probability, NBER flag; explains indicator vs probability vs confirmed recession vs slowdown.
+- Correlation endpoint with causation caveat.
+
+**Dashboards**
+- Dashboard 1 (Markets): equities, VIX, full Treasury curve widget (today vs 1y/2y ago), curve spreads, real yields and breakevens, credit spreads, policy rate and Fed balance sheet, commodities, dollar, financial conditions, federal debt.
+- Dashboards 2–6 render all their FRED-available indicators with live data, plus: FX comparison (rebased, up to 8 countries, change table), CPI category cumulative increases (5/10/20/30y), headline vs core inflation, wages vs prices, purchasing-power calculator, recession panel, mortgage calculator.
+
+**Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
+
+**Tests**: 35 backend tests (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+
+## Verification status — read this
+
+| Item | Status |
+|---|---|
+| Backend unit + API tests | **Pass** (35/35) on PostgreSQL 16 |
+| Frontend type check and production build | **Pass** |
+| UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
+| **FRED integration against the live API** | **Not yet verified.** The build environment could not reach FRED. The first refresh on your machine is the verification: the Data quality page will list any series ID FRED rejects. |
+| `docker compose up` | **Not yet run** (no Docker daemon in the build environment). Dockerfiles follow standard patterns; first run on Windows may need small fixes. |
+
+## In progress / next milestone
+1. Run the first live refresh, fix any rejected series IDs, mark FRED verified.
+2. Confirm the Docker stack on Windows.
+
+## Outstanding tasks (by phase)
+- **Phase 2:** BLS, BEA, Treasury Fiscal Data, Census, FHFA (state/metro/county) connectors; gold via IMF; FOMC announcements timeline.
+- **Phase 3:** Housing geographic drill-down and location comparison (state → metro → county); currency dashboard PPP/GDP-per-capita/wages/cost-of-living via World Bank/OECD/IMF with comparability notes; household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
+- **Phase 4:** Scenario engine (rates +1%, home prices −10%, etc.), cross-indicator relationship views in the UI, inflation-adjusted series toggle (real home prices, real wages), monthly/annual aggregation toggle.
+- **Phase 5:** Rent vs buy, fixed vs ARM, refinancing break-even, emergency fund, savings vs inflation.
+- **Phase 6:** Performance (materialized summaries), export (Excel/PDF), frontend tests, authentication and HTTPS for remote access, cloud deployment guide.
+
+## Known issues / limitations
+- S&P 500 and Dow history on FRED is ~10 years; ICE BofA corporate series may be restricted; existing home sales ~13 months.
+- No market-data source: Russell 2000, breadth, sectors, valuation and individual stock/ETF prices are unavailable (shown as such).
+- Housing data is national only; nothing is presented as local coverage.
+- Recession claims rule (10%/20% above 52-week low) is a platform heuristic and is labelled as one.
+- Freshness thresholds are frequency-based; series with unusual release schedules (e.g. annual income) may need per-indicator tuning.
+- Dashboard API recomputes summaries on request (cached per indicator until the next update); fine for one user, to be optimised in Phase 6.

@@ -1,0 +1,195 @@
+"""Historical context for a series: where the latest reading sits versus history."""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy import stats as sps
+
+from app.analytics.transforms import is_rate_like, value_at_offset
+
+HORIZONS = {  # label -> offset
+    "1m": pd.DateOffset(months=1),
+    "3m": pd.DateOffset(months=3),
+    "1y": pd.DateOffset(years=1),
+    "5y": pd.DateOffset(years=5),
+}
+
+
+def _f(x: Any) -> float | None:
+    if x is None:
+        return None
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(v) or math.isinf(v) else v
+
+
+def percentile_rank(values: pd.Series, x: float) -> float | None:
+    v = values.dropna()
+    if v.empty or x is None:
+        return None
+    return float(sps.percentileofscore(v.values, x, kind="mean"))
+
+
+def classify_percentile(p: float | None) -> str | None:
+    if p is None:
+        return None
+    if p >= 90:
+        return "very high"
+    if p >= 75:
+        return "high"
+    if p > 25:
+        return "normal"
+    if p > 10:
+        return "low"
+    return "very low"
+
+
+def _lookback(s: pd.Series, offset: pd.DateOffset, freq: str) -> tuple[str | None, float | None]:
+    """Value at (latest date - offset).
+
+    Monthly/quarterly/annual series use the exact period; daily/weekly series use the
+    last observation on or up to a few days before the target date (weekends, holidays).
+    """
+    x = s.dropna()
+    if x.empty:
+        return None, None
+    target = x.index[-1] - offset
+    if freq in ("m", "q", "a"):
+        cand = x[x.index == target]
+    else:
+        window = pd.Timedelta(days=7 if freq == "d" else 10)
+        cand = x[(x.index <= target) & (x.index > target - window)]
+    if cand.empty:
+        return None, None
+    return cand.index[-1].date().isoformat(), _f(cand.iloc[-1])
+
+
+def summarize(s: pd.Series, freq: str, units: str | None = None) -> dict[str, Any]:
+    x = s.dropna()
+    if x.empty:
+        return {"available": False}
+    latest_date, latest = x.index[-1], float(x.iloc[-1])
+    rate_like = is_rate_like(units)
+    out: dict[str, Any] = {
+        "available": True,
+        "latest": latest,
+        "latest_date": latest_date.date().isoformat(),
+        "first_date": x.index[0].date().isoformat(),
+        "n_obs": int(len(x)),
+        "change_basis": "percentage points" if rate_like else "percent",
+        "changes": {},
+    }
+    prev = x.iloc[-2] if len(x) > 1 else None
+    out["previous"] = _f(prev)
+    out["previous_date"] = x.index[-2].date().isoformat() if len(x) > 1 else None
+    for label, off in HORIZONS.items():
+        d, v = _lookback(x, off, freq)
+        if v is None:
+            continue
+        change = latest - v
+        pct = (latest / v - 1) * 100 if (v not in (0, None) and not rate_like and v > 0) else None
+        out["changes"][label] = {"from_date": d, "from_value": v, "abs": _f(change), "pct": _f(pct)}
+    if prev is not None:
+        out["changes"]["prev"] = {
+            "from_date": out["previous_date"],
+            "from_value": _f(prev),
+            "abs": _f(latest - prev),
+            "pct": _f((latest / prev - 1) * 100) if (not rate_like and prev and prev > 0) else None,
+        }
+
+    def window_stats(w: pd.Series) -> dict[str, Any]:
+        return {
+            "start": w.index[0].date().isoformat(),
+            "n": int(len(w)),
+            "mean": _f(w.mean()),
+            "median": _f(w.median()),
+            "std": _f(w.std()),
+            "min": _f(w.min()),
+            "min_date": w.idxmin().date().isoformat(),
+            "max": _f(w.max()),
+            "max_date": w.idxmax().date().isoformat(),
+            "percentile": _f(percentile_rank(w, latest)),
+            "zscore": _f((latest - w.mean()) / w.std()) if w.std() else None,
+            "classification": classify_percentile(percentile_rank(w, latest)),
+        }
+
+    windows: dict[str, Any] = {"full": window_stats(x)}
+    for years in (10, 20, 30):
+        start = latest_date - pd.DateOffset(years=years)
+        if x.index[0] <= start + pd.DateOffset(days=31):
+            windows[f"{years}y"] = window_stats(x[x.index > start])
+    out["history"] = windows
+
+    # Trend over ~3 months, judged against how much this series normally moves in 3 months.
+    d3, v3 = _lookback(x, HORIZONS["3m"], freq)
+    if v3 is not None:
+        moves = (x - value_at_offset(x, HORIZONS["3m"], freq)).dropna()
+        typical = float(moves.abs().median()) if len(moves) > 10 else None
+        delta = latest - v3
+        if typical:
+            if abs(delta) < 0.5 * typical:
+                trend = "flat"
+            else:
+                trend = "rising" if delta > 0 else "falling"
+            out["trend_3m"] = {
+                "direction": trend,
+                "change": _f(delta),
+                "typical_3m_move": _f(typical),
+                "rule": "Rising/falling if the 3-month change exceeds half the median absolute 3-month change in this series' history.",
+            }
+    out["interpretation"] = interpret(out)
+    return out
+
+
+def interpret(summary: dict[str, Any]) -> str | None:
+    """Plain-English, rule-based description. States facts about history only - no forecasts."""
+    if not summary.get("available"):
+        return None
+    hist = summary["history"]
+    w = hist.get("20y") or hist.get("10y") or hist["full"]
+    label = "20 years" if "20y" in hist else ("10 years" if "10y" in hist else f"history since {hist['full']['start'][:4]}")
+    p = w.get("percentile")
+    cls = w.get("classification")
+    if p is None:
+        return None
+    parts = [
+        f"The latest reading is higher than about {p:.0f}% of observations over the past {label} "
+        f"({'historically ' + cls if cls != 'normal' else 'within the normal middle range'})."
+    ]
+    tr = summary.get("trend_3m")
+    if tr:
+        if tr["direction"] == "flat":
+            parts.append("It has been broadly flat over the last three months.")
+        else:
+            parts.append(f"It has been {tr['direction']} over the last three months.")
+    return " ".join(parts)
+
+
+def correlation(a: pd.Series, b: pd.Series, *, freq: str = "M") -> dict[str, Any]:
+    """Correlation of two series on a common (period-end) frequency. Descriptive only."""
+    df = pd.concat([a.resample(freq).last(), b.resample(freq).last()], axis=1, join="inner").dropna()
+    if len(df) < 12:
+        return {"n": int(len(df)), "pearson": None, "spearman": None}
+    return {
+        "n": int(len(df)),
+        "start": df.index[0].date().isoformat(),
+        "end": df.index[-1].date().isoformat(),
+        "pearson": _f(df.iloc[:, 0].corr(df.iloc[:, 1])),
+        "spearman": _f(df.iloc[:, 0].corr(df.iloc[:, 1], method="spearman")),
+        "caveat": "Correlation describes co-movement only. It does not show that one series causes the other.",
+    }
+
+
+def downsample_for_sparkline(s: pd.Series, points: int = 120) -> list[list]:
+    x = s.dropna()
+    if x.empty:
+        return []
+    if len(x) > points:
+        idx = np.linspace(0, len(x) - 1, points).round().astype(int)
+        x = x.iloc[np.unique(idx)]
+    return [[d.date().isoformat(), float(v)] for d, v in x.items()]

@@ -1,0 +1,53 @@
+# One command brings up the whole platform:  docker compose up -d --build
+# Browser: http://localhost:3000   API docs: http://localhost:8000/docs
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fip}
+      POSTGRES_DB: ${POSTGRES_DB:-fip}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # persistent: survives restarts and rebuilds
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fip}"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fip}:${POSTGRES_PASSWORD:-fip}@db:5432/${POSTGRES_DB:-fip}
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fip}:${POSTGRES_PASSWORD:-fip}@db:5432/${POSTGRES_DB:-fip}
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  pgdata:

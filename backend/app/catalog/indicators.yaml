@@ -1,0 +1,1497 @@
+# Indicator catalog: the single place that declares what the platform tracks.
+#
+# Required: key, name, source, frequency (d|w|m|q|a), units, units_short
+# For source=fred: series_id.  Units/frequency/seasonal adjustment are replaced by FRED's
+# own metadata at ingest time (a mismatch is logged as a data-quality issue).
+#
+# available: false  -> listed in dashboards as "Unavailable" with unavailable_reason;
+#                      never fetched, never faked.
+# vintages: true    -> the weekly ALFRED job stores every historical vintage so the
+#                      platform can show "what was known at the time".
+# listing: commercial | official (default official) | model  -> shown on charts.
+# fx_quote: foreign_per_usd | usd_per_foreign  (exchange-rate quotation convention)
+# better: up | down | none  -> which direction is generally favourable for households/
+#                              the economy; used only to colour changes, never to judge.
+
+# ---------------------------------------------------------------- equities
+- key: sp500
+  name: S&P 500 Index
+  source: fred
+  series_id: SP500
+  category: equities
+  frequency: d
+  units: Index (price, excludes dividends)
+  units_short: Index
+  better: up
+  description: Price index of 500 large U.S. companies weighted by float-adjusted market capitalization.
+  why_it_matters: The most widely used gauge of large-cap U.S. stock prices and a large share of household and retirement wealth.
+  limitations: FRED distributes this series under license from S&P Dow Jones Indices and only shows roughly the most recent 10 years of daily closes. It is a price index, so total return (with dividends) is higher. Longer history needs another source.
+- key: djia
+  name: Dow Jones Industrial Average
+  source: fred
+  series_id: DJIA
+  category: equities
+  frequency: d
+  units: Index
+  units_short: Index
+  better: up
+  description: Price-weighted average of 30 large U.S. companies.
+  why_it_matters: The oldest widely quoted U.S. stock average; useful as a cross-check on large caps.
+  limitations: Price-weighted (high-priced shares dominate). FRED shows about the last 10 years under license.
+- key: nasdaq_composite
+  name: Nasdaq Composite Index
+  source: fred
+  series_id: NASDAQCOM
+  category: equities
+  frequency: d
+  units: Index (Feb 5, 1971 = 100)
+  units_short: Index
+  better: up
+  description: Market-cap weighted index of all common stocks listed on the Nasdaq exchange.
+  why_it_matters: Heavily weighted to technology and growth companies; shows risk appetite in that segment.
+  limitations: Price index; heavy concentration in a few mega-cap companies.
+- key: russell_2000
+  name: Russell 2000 Index
+  source: fred
+  category: equities
+  frequency: d
+  units: Index
+  units_short: Index
+  available: false
+  unavailable_reason: FTSE Russell index levels are not distributed on FRED, and no free official API provides them. A market-data source is needed (see DATA_SOURCES.md, "Gaps that may need a paid source").
+- key: vix
+  name: CBOE Volatility Index (VIX)
+  source: fred
+  series_id: VIXCLS
+  category: volatility
+  frequency: d
+  units: Index
+  units_short: Index
+  better: down
+  description: Market expectation of 30-day S&P 500 volatility implied by option prices.
+  why_it_matters: Rises sharply in periods of stress; a high VIX means investors are paying up for protection.
+  limitations: Measures expected volatility, not direction. Spikes are short-lived and mean-reverting.
+- key: equity_valuation
+  name: S&P 500 P/E, forward P/E, dividend yield, earnings
+  source: sec
+  category: valuation
+  frequency: q
+  units: Ratio
+  units_short: x
+  available: false
+  unavailable_reason: Index-level valuation and earnings are published by S&P Dow Jones Indices under license. Free route planned via SEC EDGAR company fundamentals (Phase 4); forward P/E needs analyst estimates, which are commercial only.
+- key: market_breadth
+  name: Market breadth, advance/decline, new highs/lows, sector performance, concentration
+  source: sec
+  category: breadth
+  frequency: d
+  units: Count / percent
+  units_short: ""
+  available: false
+  unavailable_reason: Requires daily prices for every listed stock and sector index levels, which no free official API provides. See DATA_SOURCES.md for options and costs.
+
+# ---------------------------------------------------------------- treasuries
+- key: "ust_1m"
+  name: "1-Month Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS1MO"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: ust_3m
+  name: 3-Month Treasury Constant Maturity Yield
+  source: fred
+  series_id: DGS3MO
+  category: treasury
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Market yield on 3-month U.S. Treasury bills, constant maturity basis.
+  why_it_matters: Tracks the expected path of the federal funds rate over the next few months; the short end of the yield curve.
+  limitations: Daily market data; no values on market holidays (shown as gaps, not filled).
+- key: "ust_6m"
+  name: "6-Month Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS6MO"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: "ust_1y"
+  name: "1-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS1"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: ust_2y
+  name: 2-Year Treasury Constant Maturity Yield
+  source: fred
+  series_id: DGS2
+  category: treasury
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Market yield on 2-year U.S. Treasury notes, constant maturity basis.
+  why_it_matters: Very sensitive to expected Federal Reserve policy over the next two years.
+  limitations: Market yields move on expectations and can overshoot actual policy.
+- key: "ust_3y"
+  name: "3-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS3"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: "ust_5y"
+  name: "5-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS5"
+  category: "treasury"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+  description: "Market yield on 5-year U.S. Treasury notes."
+  why_it_matters: "Benchmark for medium-term borrowing costs such as auto loans."
+- key: "ust_7y"
+  name: "7-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS7"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: ust_10y
+  name: 10-Year Treasury Constant Maturity Yield
+  source: fred
+  series_id: DGS10
+  category: treasury
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Market yield on 10-year U.S. Treasury notes, constant maturity basis.
+  why_it_matters: The benchmark long-term interest rate; mortgage rates and equity valuations are priced off it.
+  limitations: Reflects inflation expectations, growth expectations and a term premium together; this series alone cannot separate them.
+- key: "ust_20y"
+  name: "20-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS20"
+  category: "treasury_curve"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: "ust_30y"
+  name: "30-Year Treasury Constant Maturity Yield"
+  source: "fred"
+  series_id: "DGS30"
+  category: "treasury"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+  description: "Market yield on 30-year U.S. Treasury bonds."
+  why_it_matters: "The longest benchmark rate; sensitive to long-run inflation and fiscal concerns."
+  limitations: "The 30-year bond was not issued from Feb 2002 to Feb 2006, so the series has a gap in that period."
+- key: spread_10y_2y
+  name: 10-Year minus 2-Year Treasury Spread
+  source: fred
+  series_id: T10Y2Y
+  category: yield_curve
+  frequency: d
+  units: Percentage points
+  units_short: pp
+  better: none
+  description: Difference between 10-year and 2-year constant-maturity Treasury yields.
+  why_it_matters: A negative value (inverted curve) has preceded past U.S. recessions, usually with a long and variable lag.
+  limitations: An inversion is an indicator, not a prediction. Lags have ranged widely and the curve often re-steepens before a recession begins.
+- key: spread_10y_3m
+  name: 10-Year minus 3-Month Treasury Spread
+  source: fred
+  series_id: T10Y3M
+  category: yield_curve
+  frequency: d
+  units: Percentage points
+  units_short: pp
+  better: none
+  description: Difference between 10-year and 3-month constant-maturity Treasury yields.
+  why_it_matters: The spread used in the New York Fed's recession-probability model; historically one of the more reliable curve measures.
+  limitations: Same caveats as any curve measure; post-2022 inversion was unusually long.
+- key: tips_10y
+  name: 10-Year TIPS Yield (real)
+  source: fred
+  series_id: DFII10
+  category: real_yields
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Market yield on 10-year Treasury Inflation-Protected Securities, i.e. a real (inflation-adjusted) yield.
+  why_it_matters: The real return on safe long-term money; a key input for valuing stocks, housing and gold.
+  limitations: Starts in 2003. TIPS liquidity is lower than nominal Treasuries.
+- key: "tips_5y"
+  name: "5-Year TIPS Yield (real)"
+  source: "fred"
+  series_id: "DFII5"
+  category: "real_yields"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: breakeven_10y
+  name: 10-Year Breakeven Inflation Rate
+  source: fred
+  series_id: T10YIE
+  category: inflation_expectations
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: 10-year nominal Treasury yield minus 10-year TIPS yield.
+  why_it_matters: Market-implied average inflation over the next 10 years.
+  limitations: Includes liquidity and inflation-risk premia, so it is not a pure expectation.
+- key: "breakeven_5y"
+  name: "5-Year Breakeven Inflation Rate"
+  source: "fred"
+  series_id: "T5YIE"
+  category: "inflation_expectations"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+
+# ---------------------------------------------------------------- credit
+- key: ig_yield
+  name: ICE BofA US Corporate Index Effective Yield (investment grade)
+  source: fred
+  series_id: BAMLC0A0CMEY
+  category: credit
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Effective yield of U.S. dollar investment-grade corporate bonds.
+  why_it_matters: The borrowing cost of large, creditworthy companies.
+  limitations: ICE Data Indices licence; FRED may restrict the history it serves for ICE series. The Moody's Baa spread below is a long-history alternative.
+- key: hy_yield
+  name: ICE BofA US High Yield Index Effective Yield
+  source: fred
+  series_id: BAMLH0A0HYM2EY
+  category: credit
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Effective yield of U.S. dollar below-investment-grade ("junk") corporate bonds.
+  why_it_matters: The borrowing cost for riskier companies; rises quickly when credit stress builds.
+  limitations: ICE Data Indices licence; FRED may restrict the history it serves.
+- key: ig_oas
+  name: Investment-Grade Corporate Option-Adjusted Spread
+  source: fred
+  series_id: BAMLC0A0CM
+  category: credit
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: down
+  description: Extra yield of investment-grade corporate bonds over comparable Treasuries.
+  why_it_matters: Credit spreads widen when investors worry about defaults and economic weakness.
+  limitations: ICE Data Indices licence; history on FRED may be limited.
+- key: hy_oas
+  name: High-Yield Corporate Option-Adjusted Spread
+  source: fred
+  series_id: BAMLH0A0HYM2
+  category: credit
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: down
+  description: Extra yield of high-yield corporate bonds over comparable Treasuries.
+  why_it_matters: One of the fastest-moving signs of financial stress.
+  limitations: ICE Data Indices licence; history on FRED may be limited.
+- key: baa_10y_spread
+  name: Moody's Baa Corporate Yield minus 10-Year Treasury
+  source: fred
+  series_id: BAA10Y
+  category: credit
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: down
+  description: Yield on Moody's seasoned Baa corporate bonds minus the 10-year Treasury yield.
+  why_it_matters: A long-history credit spread (since 1986 daily) that allows comparison with earlier cycles.
+  limitations: Baa index is a small sample of long-maturity bonds and is not option-adjusted.
+
+# ---------------------------------------------------------------- fed policy
+- key: fed_funds_effective
+  name: Effective Federal Funds Rate
+  source: fred
+  series_id: DFF
+  category: fed_policy
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Volume-weighted median rate on overnight unsecured loans between banks (the Fed's policy rate in practice).
+  why_it_matters: "The anchor for all short-term borrowing costs: savings rates, credit cards, adjustable loans."
+  limitations: Since 2008 the Fed sets a target range; this rate trades inside it.
+- key: fed_funds_monthly
+  name: Federal Funds Effective Rate (monthly average)
+  source: fred
+  series_id: FEDFUNDS
+  category: fed_policy
+  frequency: m
+  units: Percent
+  units_short: "%"
+  better: none
+  description: Monthly average of the effective federal funds rate (history back to 1954).
+  why_it_matters: Long history for comparing today's policy stance with earlier cycles.
+- key: "fed_target_upper"
+  name: "Federal Funds Target Range - Upper Limit"
+  source: "fred"
+  series_id: "DFEDTARU"
+  category: "fed_policy"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+  limitations: "Begins December 2008 when the Fed moved to a target range."
+- key: "fed_target_lower"
+  name: "Federal Funds Target Range - Lower Limit"
+  source: "fred"
+  series_id: "DFEDTARL"
+  category: "fed_policy"
+  frequency: "d"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+  limitations: "Begins December 2008 when the Fed moved to a target range."
+- key: fed_total_assets
+  name: Federal Reserve Total Assets
+  source: fred
+  series_id: WALCL
+  category: fed_balance_sheet
+  frequency: w
+  units: Millions of U.S. Dollars
+  units_short: USD mn
+  better: none
+  description: Total assets on the Federal Reserve's balance sheet (H.4.1), Wednesday level.
+  why_it_matters: Growth means quantitative easing (adding liquidity); decline means quantitative tightening.
+  limitations: Starts December 2002.
+- key: "fed_treasury_holdings"
+  name: "Fed Holdings of U.S. Treasury Securities"
+  source: "fred"
+  series_id: "TREAST"
+  category: "fed_balance_sheet"
+  frequency: "w"
+  units: "Millions of U.S. Dollars"
+  units_short: "USD mn"
+  better: "none"
+- key: "fed_mbs_holdings"
+  name: "Fed Holdings of Mortgage-Backed Securities"
+  source: "fred"
+  series_id: "WSHOMCB"
+  category: "fed_balance_sheet"
+  frequency: "w"
+  units: "Millions of U.S. Dollars"
+  units_short: "USD mn"
+  better: "none"
+- key: reserve_balances
+  name: Reserve Balances with Federal Reserve Banks
+  source: fred
+  series_id: WRESBAL
+  category: fed_balance_sheet
+  frequency: w
+  units: Billions of U.S. Dollars
+  units_short: USD bn
+  better: none
+  description: Deposits banks hold at the Fed (week average).
+  why_it_matters: A measure of liquidity in the banking system; QT drains reserves.
+- key: fomc_announcements
+  name: FOMC statements and policy changes
+  source: fred
+  category: fed_policy
+  frequency: d
+  units: Event
+  units_short: ""
+  available: false
+  unavailable_reason: Planned - will be built from the Federal Reserve's FOMC calendar and press-release feed; rate changes are already visible in the target-range series.
+
+# ---------------------------------------------------------------- commodities, dollar, conditions, debt
+- key: wti_oil
+  name: Crude Oil Price, WTI
+  source: fred
+  series_id: DCOILWTICO
+  category: commodities
+  frequency: d
+  units: Dollars per Barrel
+  units_short: USD/bbl
+  better: none
+  description: Spot price of West Texas Intermediate crude oil at Cushing, Oklahoma (EIA).
+  why_it_matters: Drives gasoline and energy inflation and affects household budgets directly.
+  limitations: Spot price briefly went negative in April 2020; that is a real observation, not an error.
+- key: "brent_oil"
+  name: "Crude Oil Price, Brent - Europe"
+  source: "fred"
+  series_id: "DCOILBRENTEU"
+  category: "commodities"
+  frequency: "d"
+  units: "Dollars per Barrel"
+  units_short: "USD/bbl"
+  better: "none"
+- key: gold
+  name: Gold price
+  source: fred
+  category: commodities
+  frequency: d
+  units: U.S. Dollars per Troy Ounce
+  units_short: USD/oz
+  available: false
+  unavailable_reason: The LBMA gold price series were withdrawn from FRED in 2022 (licensing). A free replacement (e.g. the IMF primary commodity price for gold, monthly) is planned for Phase 2 once verified.
+- key: dollar_broad
+  name: Nominal Broad U.S. Dollar Index
+  source: fred
+  series_id: DTWEXBGS
+  category: dollar
+  frequency: d
+  units: Index Jan 2006=100
+  units_short: Index
+  better: none
+  description: Trade-weighted value of the dollar against a broad group of major U.S. trading partners (Federal Reserve H.10).
+  why_it_matters: A stronger dollar makes imports cheaper and U.S. exports less competitive.
+  limitations: Starts 2006. Nominal - does not adjust for inflation differences (see the real effective exchange rate).
+- key: nfci
+  name: Chicago Fed National Financial Conditions Index
+  source: fred
+  series_id: NFCI
+  category: financial_conditions
+  frequency: w
+  units: Index (0 = average, positive = tighter than average)
+  units_short: Index
+  better: down
+  description: Weighted average of 105 measures of risk, credit and leverage.
+  why_it_matters: Summarizes whether financial conditions are tighter or looser than average.
+  limitations: Model-based composite; values are revised as new data arrive.
+- key: stl_fsi
+  name: St. Louis Fed Financial Stress Index
+  source: fred
+  series_id: STLFSI4
+  category: financial_conditions
+  frequency: w
+  units: Index (0 = normal)
+  units_short: Index
+  better: down
+  description: Composite of 18 weekly financial series; zero is normal stress.
+  why_it_matters: A second, independent read on financial stress.
+  limitations: Model-based composite.
+- key: federal_debt
+  name: Federal Debt - Total Public Debt
+  source: fred
+  series_id: GFDEBTN
+  category: government_debt
+  frequency: q
+  units: Millions of Dollars
+  units_short: USD mn
+  better: none
+  description: Total public debt of the U.S. federal government (Treasury).
+  why_it_matters: Rising debt affects Treasury supply, interest costs and long-term rates.
+  limitations: Quarterly; daily figures are available from Treasury Fiscal Data (planned).
+- key: "federal_debt_gdp"
+  name: "Federal Debt as Percent of GDP"
+  source: "fred"
+  series_id: "GFDEGDQ188S"
+  category: "government_debt"
+  frequency: "q"
+  units: "Percent of GDP"
+  units_short: "% GDP"
+  better: "down"
+- key: treasury_issuance
+  name: Treasury auctions and issuance
+  source: treasury
+  category: government_debt
+  frequency: d
+  units: Dollars
+  units_short: USD
+  available: false
+  unavailable_reason: Planned - Treasury Fiscal Data API (auction results, debt to the penny), Phase 2.
+
+# ---------------------------------------------------------------- mortgage rates
+- key: mortgage_30y
+  name: 30-Year Fixed Mortgage Rate (Freddie Mac PMMS)
+  source: fred
+  series_id: MORTGAGE30US
+  category: mortgage
+  frequency: w
+  units: Percent
+  units_short: "%"
+  better: down
+  description: Average 30-year fixed rate on conforming conventional mortgages, from Freddie Mac's weekly survey.
+  why_it_matters: The single most important input to housing affordability.
+  limitations: An average for prime borrowers with ~20% down; individual quotes vary with credit, points and loan size.
+- key: "mortgage_15y"
+  name: "15-Year Fixed Mortgage Rate (Freddie Mac PMMS)"
+  source: "fred"
+  series_id: "MORTGAGE15US"
+  category: "mortgage"
+  frequency: "w"
+  units: "Percent"
+  units_short: "%"
+  better: "down"
+  description: "Average 15-year fixed rate from Freddie Mac's weekly survey."
+
+# ---------------------------------------------------------------- currencies (dashboard 2)
+- key: "fx_cny"
+  name: "Chinese Yuan Renminbi to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXCHUS"
+  geography: "CHN"
+  category: "fx"
+  frequency: "d"
+  units: "Chinese Yuan Renminbi to One U.S. Dollar"
+  units_short: "CNY/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+  limitations: "The renminbi is managed against a basket; movements are policy-influenced."
+- key: "fx_gbp"
+  name: "U.S. Dollars to U.K. Pound Sterling"
+  source: "fred"
+  series_id: "DEXUSUK"
+  geography: "GBR"
+  category: "fx"
+  frequency: "d"
+  units: "U.S. Dollars to One British Pound"
+  units_short: "USD/GBP"
+  fx_quote: "usd_per_foreign"
+  better: "none"
+- key: "fx_eur"
+  name: "U.S. Dollars to Euro"
+  source: "fred"
+  series_id: "DEXUSEU"
+  geography: "EMU"
+  category: "fx"
+  frequency: "d"
+  units: "U.S. Dollars to One Euro"
+  units_short: "USD/EUR"
+  fx_quote: "usd_per_foreign"
+  better: "none"
+  limitations: "Begins January 1999 with the euro."
+- key: "fx_jpy"
+  name: "Japanese Yen to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXJPUS"
+  geography: "JPN"
+  category: "fx"
+  frequency: "d"
+  units: "Japanese Yen to One U.S. Dollar"
+  units_short: "JPY/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+- key: "fx_cad"
+  name: "Canadian Dollars to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXCAUS"
+  geography: "CAN"
+  category: "fx"
+  frequency: "d"
+  units: "Canadian Dollars to One U.S. Dollar"
+  units_short: "CAD/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+- key: "fx_chf"
+  name: "Swiss Francs to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXSZUS"
+  geography: "CHE"
+  category: "fx"
+  frequency: "d"
+  units: "Swiss Francs to One U.S. Dollar"
+  units_short: "CHF/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+- key: "fx_aud"
+  name: "U.S. Dollars to Australian Dollar"
+  source: "fred"
+  series_id: "DEXUSAL"
+  geography: "AUS"
+  category: "fx"
+  frequency: "d"
+  units: "U.S. Dollars to One Australian Dollar"
+  units_short: "USD/AUD"
+  fx_quote: "usd_per_foreign"
+  better: "none"
+- key: "fx_inr"
+  name: "Indian Rupees to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXINUS"
+  geography: "IND"
+  category: "fx"
+  frequency: "d"
+  units: "Indian Rupees to One U.S. Dollar"
+  units_short: "INR/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+- key: "fx_brl"
+  name: "Brazilian Reals to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXBZUS"
+  geography: "BRA"
+  category: "fx"
+  frequency: "d"
+  units: "Brazilian Reals to One U.S. Dollar"
+  units_short: "BRL/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+  limitations: "Begins 1995 (the real was introduced in 1994)."
+- key: "fx_mxn"
+  name: "Mexican Pesos to U.S. Dollar"
+  source: "fred"
+  series_id: "DEXMXUS"
+  geography: "MEX"
+  category: "fx"
+  frequency: "d"
+  units: "Mexican Pesos to One U.S. Dollar"
+  units_short: "MXN/USD"
+  fx_quote: "foreign_per_usd"
+  better: "none"
+  limitations: "Begins 1993 after the 1,000-to-1 peso redenomination."
+- key: us_reer
+  name: Real Broad Effective Exchange Rate for United States (BIS)
+  source: fred
+  series_id: RBUSBIS
+  category: real_exchange_rates
+  frequency: m
+  units: Index 2020=100
+  units_short: Index
+  better: none
+  description: Trade-weighted value of the dollar adjusted for relative consumer prices (Bank for International Settlements).
+  why_it_matters: Shows whether the dollar's purchasing power abroad has risen or fallen after inflation differences.
+  limitations: Index level only - compare changes over time, not levels across countries.
+- key: ppp_gdp_per_capita
+  name: GDP per capita, PPP and PPP conversion factors (by country)
+  source: worldbank
+  category: purchasing_power
+  frequency: a
+  units: Current international $
+  units_short: Intl $
+  available: false
+  unavailable_reason: Planned - World Bank Indicators API (NY.GDP.PCAP.PP.CD, PA.NUS.PPP) in Phase 2/3. Annual data, revised with each ICP round.
+- key: intl_inflation_wages
+  name: Cross-country inflation, wages, cost of living and housing affordability
+  source: oecd
+  category: purchasing_power
+  frequency: a
+  units: Various
+  units_short: ""
+  available: false
+  unavailable_reason: Planned - OECD and IMF APIs. Definitions differ by country (e.g. CPI coverage, wage concepts); these will be shown only where comparable.
+
+# ---------------------------------------------------------------- inflation (dashboard 3)
+- key: cpi
+  name: Consumer Price Index for All Urban Consumers (CPI-U)
+  source: fred
+  series_id: CPIAUCSL
+  category: inflation
+  frequency: m
+  units: Index 1982-1984=100
+  units_short: Index
+  better: down
+  vintages: true
+  description: Average change in prices paid by urban consumers for a basket of goods and services (BLS), seasonally adjusted.
+  why_it_matters: The headline measure of inflation and the basis for Social Security adjustments and TIPS.
+  limitations: The index level is shown as published; inflation rates (YoY %) are derived by this platform. Seasonally adjusted values are revised each February for five years.
+- key: core_cpi
+  name: CPI less Food and Energy (Core CPI)
+  source: fred
+  series_id: CPILFESL
+  category: inflation
+  frequency: m
+  units: Index 1982-1984=100
+  units_short: Index
+  better: down
+  vintages: true
+  description: CPI excluding the volatile food and energy categories.
+  why_it_matters: A better guide to underlying inflation trends than headline CPI.
+  limitations: Households still pay for food and energy; core is a trend measure, not a cost-of-living measure.
+- key: pce_price
+  name: PCE Price Index
+  source: fred
+  series_id: PCEPI
+  category: inflation
+  frequency: m
+  units: Index 2017=100
+  units_short: Index
+  better: down
+  vintages: true
+  description: Price index for personal consumption expenditures (BEA).
+  why_it_matters: The Federal Reserve's preferred inflation measure (2% target).
+  limitations: Broader coverage than CPI (includes spending on behalf of households, e.g. employer health insurance); revised more heavily than CPI.
+- key: "core_pce_price"
+  name: "PCE Price Index excluding Food and Energy (Core PCE)"
+  source: "fred"
+  series_id: "PCEPILFE"
+  category: "inflation"
+  frequency: "m"
+  units: "Index 2017=100"
+  units_short: "Index"
+  better: "down"
+  vintages: true
+  description: "Core PCE price index; the Fed's main gauge of underlying inflation."
+- key: "ppi_final_demand"
+  name: "Producer Price Index - Final Demand"
+  source: "fred"
+  series_id: "PPIFIS"
+  category: "inflation"
+  frequency: "m"
+  units: "Index Nov 2009=100"
+  units_short: "Index"
+  better: "down"
+  description: "Prices received by domestic producers for goods, services and construction sold for final demand."
+  limitations: "Begins November 2009. For longer history see PPI All Commodities."
+- key: "ppi_all_commodities"
+  name: "Producer Price Index - All Commodities"
+  source: "fred"
+  series_id: "PPIACO"
+  category: "inflation"
+  frequency: "m"
+  units: "Index 1982=100"
+  units_short: "Index"
+  better: "down"
+- key: "umich_inflation_expectations"
+  name: "University of Michigan Inflation Expectation (1-year)"
+  source: "fred"
+  series_id: "MICH"
+  category: "inflation_expectations"
+  frequency: "m"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+  description: "Median expected price change over the next 12 months from the University of Michigan consumer survey."
+  limitations: "Survey of households; sensitive to gasoline prices and survey method changes (web survey from 2024)."
+- key: "cpi_shelter"
+  name: "CPI - Shelter"
+  source: "fred"
+  series_id: "CUSR0000SAH1"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+  limitations: "Shelter is mostly rent and owners' equivalent rent, which lag market rents by roughly a year."
+- key: "cpi_food"
+  name: "CPI - Food"
+  source: "fred"
+  series_id: "CPIUFDSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_energy"
+  name: "CPI - Energy"
+  source: "fred"
+  series_id: "CPIENGSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_transportation"
+  name: "CPI - Transportation"
+  source: "fred"
+  series_id: "CPITRNSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_medical"
+  name: "CPI - Medical Care"
+  source: "fred"
+  series_id: "CPIMEDSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_medical_services"
+  name: "CPI - Medical Care Services"
+  source: "fred"
+  series_id: "CUSR0000SAM2"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_education_communication"
+  name: "CPI - Education and Communication"
+  source: "fred"
+  series_id: "CUSR0000SAE1"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index Dec 1997=100"
+  units_short: "Index"
+  better: "down"
+  limitations: "Begins 1993. BLS publishes education alone in separate series (to be added)."
+- key: "cpi_motor_insurance"
+  name: "CPI - Motor Vehicle Insurance"
+  source: "fred"
+  series_id: "CUSR0000SETE"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_recreation"
+  name: "CPI - Recreation"
+  source: "fred"
+  series_id: "CPIRECSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index Dec 1997=100"
+  units_short: "Index"
+  better: "down"
+  limitations: "Begins 1993."
+- key: "cpi_apparel"
+  name: "CPI - Apparel"
+  source: "fred"
+  series_id: "CPIAPPSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: "cpi_other"
+  name: "CPI - Other Goods and Services"
+  source: "fred"
+  series_id: "CPIOGSSL"
+  category: "inflation_categories"
+  frequency: "m"
+  units: "Index 1982-1984=100"
+  units_short: "Index"
+  better: "down"
+- key: avg_hourly_earnings
+  name: Average Hourly Earnings, Total Private
+  source: fred
+  series_id: CES0500000003
+  category: income
+  frequency: m
+  units: Dollars per Hour
+  units_short: USD/hr
+  better: up
+  vintages: true
+  description: Average hourly earnings of all private-sector employees (BLS payroll survey), nominal.
+  why_it_matters: Compared with CPI it shows whether paychecks are keeping up with prices.
+  limitations: Begins March 2006. Nominal dollars; composition shifts (e.g. low-wage job losses in 2020) can raise the average without any worker getting a raise.
+- key: "median_household_income_real"
+  name: "Real Median Household Income"
+  source: "fred"
+  series_id: "MEHOINUSA672N"
+  category: "income"
+  frequency: "a"
+  units: "2023 CPI-U-RS Adjusted Dollars"
+  units_short: "USD"
+  better: "up"
+  description: "Inflation-adjusted median household income (Census CPS ASEC)."
+  limitations: "Annual, published each September for the prior year; the base year of the dollars changes with each release."
+- key: "median_household_income_nominal"
+  name: "Median Household Income (nominal)"
+  source: "fred"
+  series_id: "MEHOINUSA646N"
+  category: "income"
+  frequency: "a"
+  units: "Current Dollars"
+  units_short: "USD"
+  better: "up"
+- key: "real_weekly_earnings"
+  name: "Real Median Weekly Earnings (full-time workers)"
+  source: "fred"
+  series_id: "LES1252881600Q"
+  category: "income"
+  frequency: "q"
+  units: "1982-84 CPI Adjusted Dollars"
+  units_short: "USD"
+  better: "up"
+- key: "pce_nominal"
+  name: "Personal Consumption Expenditures (nominal)"
+  source: "fred"
+  series_id: "PCE"
+  category: "consumption"
+  frequency: "m"
+  units: "Billions of Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "up"
+- key: savings_rate
+  name: Personal Saving Rate
+  source: fred
+  series_id: PSAVERT
+  category: household
+  frequency: m
+  units: Percent of disposable income
+  units_short: "%"
+  better: up
+  description: Personal saving as a share of disposable personal income (BEA).
+  why_it_matters: Shows how much financial cushion households are building, or drawing down.
+  limitations: Heavily revised in annual and comprehensive BEA updates.
+- key: "debt_service_ratio"
+  name: "Household Debt Service Payments as % of Disposable Income"
+  source: "fred"
+  series_id: "TDSP"
+  category: "household"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "down"
+
+# ---------------------------------------------------------------- housing (dashboard 4)
+- key: case_shiller_national
+  name: S&P CoreLogic Case-Shiller U.S. National Home Price Index
+  source: fred
+  series_id: CSUSHPINSA
+  category: home_prices
+  frequency: m
+  units: Index Jan 2000=100
+  units_short: Index
+  better: none
+  description: Repeat-sales index of single-family home prices (not seasonally adjusted).
+  why_it_matters: The most widely cited measure of U.S. home price trends.
+  limitations: Published with a ~2 month lag; not seasonally adjusted, so compare year-over-year.
+- key: fhfa_hpi
+  name: FHFA All-Transactions House Price Index (U.S.)
+  source: fred
+  series_id: USSTHPI
+  category: home_prices
+  frequency: q
+  units: Index 1980:Q1=100
+  units_short: Index
+  better: none
+  description: Repeat-sales/refinance appraisal index for homes with conforming mortgages (FHFA).
+  why_it_matters: Long official history; state, metro and county versions exist for drill-down.
+  limitations: Covers only Fannie Mae/Freddie Mac conforming loans; excludes jumbo and cash purchases.
+- key: "median_price_houses_sold"
+  name: "Median Sales Price of Houses Sold for the U.S."
+  source: "fred"
+  series_id: "MSPUS"
+  category: "home_prices"
+  frequency: "q"
+  units: "Dollars"
+  units_short: "USD"
+  better: "none"
+  description: "Median price of new houses sold (Census/HUD)."
+  limitations: "New homes only; the mix of homes sold changes each quarter, so medians can move without any home changing value."
+- key: "median_price_new_houses"
+  name: "Median Sales Price for New Houses Sold"
+  source: "fred"
+  series_id: "MSPNHSUS"
+  category: "home_prices"
+  frequency: "m"
+  units: "Dollars"
+  units_short: "USD"
+  better: "none"
+- key: median_price_existing
+  name: Median existing-home sales price
+  source: fred
+  category: home_prices
+  frequency: m
+  units: Dollars
+  units_short: USD
+  available: false
+  unavailable_reason: Published by the National Association of Realtors; full history is not freely distributed via API. See DATA_SOURCES.md.
+- key: "housing_starts"
+  name: "Housing Starts - Total"
+  source: "fred"
+  series_id: "HOUST"
+  category: "housing_supply"
+  frequency: "m"
+  units: "Thousands of Units (SAAR)"
+  units_short: "k (SAAR)"
+  better: "none"
+  vintages: true
+- key: "building_permits"
+  name: "New Private Housing Units Authorized by Building Permits"
+  source: "fred"
+  series_id: "PERMIT"
+  category: "housing_supply"
+  frequency: "m"
+  units: "Thousands of Units (SAAR)"
+  units_short: "k (SAAR)"
+  better: "none"
+- key: "housing_completions"
+  name: "New Privately-Owned Housing Units Completed"
+  source: "fred"
+  series_id: "COMPUTSA"
+  category: "housing_supply"
+  frequency: "m"
+  units: "Thousands of Units (SAAR)"
+  units_short: "k (SAAR)"
+  better: "none"
+- key: "new_home_sales"
+  name: "New One Family Houses Sold"
+  source: "fred"
+  series_id: "HSN1F"
+  category: "housing_demand"
+  frequency: "m"
+  units: "Thousands (SAAR)"
+  units_short: "k (SAAR)"
+  better: "none"
+- key: "new_home_months_supply"
+  name: "Monthly Supply of New Houses"
+  source: "fred"
+  series_id: "MSACSR"
+  category: "housing_supply"
+  frequency: "m"
+  units: "Months of supply"
+  units_short: "months"
+  better: "none"
+- key: "existing_home_sales"
+  name: "Existing Home Sales"
+  source: "fred"
+  series_id: "EXHOSLUSM495S"
+  category: "housing_demand"
+  frequency: "m"
+  units: "Number of Units (SAAR)"
+  units_short: "units"
+  better: "none"
+  limitations: "Source is the National Association of Realtors; FRED only carries roughly the latest 13 months under the NAR licence."
+- key: "homeowner_vacancy"
+  name: "Homeowner Vacancy Rate"
+  source: "fred"
+  series_id: "RHVRUSQ156N"
+  category: "housing_supply"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: "rental_vacancy"
+  name: "Rental Vacancy Rate"
+  source: "fred"
+  series_id: "RRVRUSQ156N"
+  category: "housing_supply"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: "active_listings"
+  name: "Active Listing Count (Realtor.com)"
+  source: "fred"
+  series_id: "ACTLISCOUUS"
+  category: "listings"
+  listing: "commercial"
+  frequency: "m"
+  units: "Level"
+  units_short: "listings"
+  better: "none"
+  limitations: "Commercial listing data from Realtor.com (not official statistics). Begins July 2016."
+- key: "new_listings"
+  name: "New Listing Count (Realtor.com)"
+  source: "fred"
+  series_id: "NEWLISCOUUS"
+  category: "listings"
+  listing: "commercial"
+  frequency: "m"
+  units: "Level"
+  units_short: "listings"
+  better: "none"
+  limitations: "Commercial listing data from Realtor.com. Begins July 2016."
+- key: "days_on_market"
+  name: "Median Days on Market (Realtor.com)"
+  source: "fred"
+  series_id: "MEDDAYONMARUS"
+  category: "listings"
+  listing: "commercial"
+  frequency: "m"
+  units: "Days"
+  units_short: "days"
+  better: "none"
+  limitations: "Commercial listing data from Realtor.com. Begins July 2016."
+- key: "price_reduced_count"
+  name: "Price Reduced Count (Realtor.com)"
+  source: "fred"
+  series_id: "PRIREDCOUUS"
+  category: "listings"
+  listing: "commercial"
+  frequency: "m"
+  units: "Level"
+  units_short: "listings"
+  better: "none"
+  limitations: "Commercial listing data from Realtor.com. Begins July 2016."
+- key: "median_listing_price"
+  name: "Median Listing Price (Realtor.com)"
+  source: "fred"
+  series_id: "MEDLISPRIUS"
+  category: "listings"
+  listing: "commercial"
+  frequency: "m"
+  units: "U.S. Dollars"
+  units_short: "USD"
+  better: "none"
+  limitations: "Asking prices from Realtor.com, not transaction prices. Begins July 2016."
+- key: "mortgage_delinquency"
+  name: "Delinquency Rate on Single-Family Residential Mortgages (commercial banks)"
+  source: "fred"
+  series_id: "DRSFRMACBS"
+  category: "mortgage_credit"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "down"
+  limitations: "Loans held by commercial banks only; excludes loans held by Fannie/Freddie securities and non-banks."
+- key: housing_market_gaps
+  name: Pending sales, sale-to-list ratio, mortgage applications, foreclosures/REO, negative equity
+  source: hud
+  category: housing_gaps
+  frequency: m
+  units: Various
+  units_short: ""
+  available: false
+  unavailable_reason: Published by NAR, MBA, ATTOM, CoreLogic and listing portals, mostly under commercial licences. Free partial alternatives (NY Fed Household Debt and Credit report, Redfin/Zillow research downloads) will be evaluated; see DATA_SOURCES.md.
+
+# ---------------------------------------------------------------- economy (dashboard 5)
+- key: real_gdp_growth
+  name: Real GDP Growth (annualized quarterly rate)
+  source: fred
+  series_id: A191RL1Q225SBEA
+  category: growth
+  frequency: q
+  units: Percent change from preceding period, seasonally adjusted annual rate
+  units_short: "% SAAR"
+  better: up
+  vintages: true
+  description: Quarter-over-quarter change in inflation-adjusted GDP, expressed at an annual rate (BEA).
+  why_it_matters: The headline measure of whether the economy is expanding or contracting.
+  limitations: Annualized - a 0.5% quarterly change shows as about 2%. First estimates are revised substantially (advance, second, third, and annual revisions).
+- key: "real_gdp"
+  name: "Real Gross Domestic Product"
+  source: "fred"
+  series_id: "GDPC1"
+  category: "growth"
+  frequency: "q"
+  units: "Billions of Chained 2017 Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "up"
+  vintages: true
+- key: "nominal_gdp"
+  name: "Gross Domestic Product (nominal)"
+  source: "fred"
+  series_id: "GDP"
+  category: "growth"
+  frequency: "q"
+  units: "Billions of Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "up"
+- key: "real_gdp_per_capita"
+  name: "Real GDP per Capita"
+  source: "fred"
+  series_id: "A939RX0Q048SBEA"
+  category: "growth"
+  frequency: "q"
+  units: "Chained 2017 Dollars"
+  units_short: "USD"
+  better: "up"
+- key: "real_pce"
+  name: "Real Personal Consumption Expenditures"
+  source: "fred"
+  series_id: "PCEC96"
+  category: "consumption"
+  frequency: "m"
+  units: "Billions of Chained 2017 Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "up"
+- key: "real_private_investment"
+  name: "Real Gross Private Domestic Investment"
+  source: "fred"
+  series_id: "GPDIC1"
+  category: "growth"
+  frequency: "q"
+  units: "Billions of Chained 2017 Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "up"
+- key: "real_government_spending"
+  name: "Real Government Consumption Expenditures and Gross Investment"
+  source: "fred"
+  series_id: "GCEC1"
+  category: "growth"
+  frequency: "q"
+  units: "Billions of Chained 2017 Dollars (SAAR)"
+  units_short: "USD bn"
+  better: "none"
+- key: "trade_balance"
+  name: "Trade Balance - Goods and Services"
+  source: "fred"
+  series_id: "BOPGSTB"
+  category: "growth"
+  frequency: "m"
+  units: "Millions of Dollars"
+  units_short: "USD mn"
+  better: "none"
+- key: unemployment_rate
+  name: Unemployment Rate
+  source: fred
+  series_id: UNRATE
+  category: labor
+  frequency: m
+  units: Percent
+  units_short: "%"
+  better: down
+  vintages: true
+  description: Share of the labor force without a job and actively looking (BLS household survey).
+  why_it_matters: The most watched measure of labor-market slack; rising unemployment is a core recession signal.
+  limitations: Survey-based with a margin of error of roughly +/-0.2 percentage points month to month. Does not count discouraged workers.
+- key: "nonfarm_payrolls"
+  name: "All Employees, Total Nonfarm (payrolls)"
+  source: "fred"
+  series_id: "PAYEMS"
+  category: "labor"
+  frequency: "m"
+  units: "Thousands of Persons"
+  units_short: "k"
+  better: "up"
+  vintages: true
+  description: "Number of jobs on employer payrolls (BLS establishment survey)."
+  limitations: "Revised in each of the following two months and benchmarked annually; first prints can differ materially."
+- key: "initial_claims"
+  name: "Initial Claims for Unemployment Insurance"
+  source: "fred"
+  series_id: "ICSA"
+  category: "labor"
+  frequency: "w"
+  units: "Number"
+  units_short: "claims"
+  better: "down"
+  vintages: true
+  description: "New weekly filings for unemployment benefits (Department of Labor)."
+  why_it_matters: "The most timely labor-market indicator; sustained increases have preceded past recessions."
+  limitations: "Volatile week to week and distorted around holidays; a 4-week average is more reliable."
+- key: "continuing_claims"
+  name: "Continued Claims (Insured Unemployment)"
+  source: "fred"
+  series_id: "CCSA"
+  category: "labor"
+  frequency: "w"
+  units: "Number"
+  units_short: "claims"
+  better: "down"
+- key: "participation_rate"
+  name: "Labor Force Participation Rate"
+  source: "fred"
+  series_id: "CIVPART"
+  category: "labor"
+  frequency: "m"
+  units: "Percent"
+  units_short: "%"
+  better: "up"
+- key: "employment_population"
+  name: "Employment-Population Ratio"
+  source: "fred"
+  series_id: "EMRATIO"
+  category: "labor"
+  frequency: "m"
+  units: "Percent"
+  units_short: "%"
+  better: "up"
+- key: "job_openings"
+  name: "Job Openings (JOLTS)"
+  source: "fred"
+  series_id: "JTSJOL"
+  category: "labor"
+  frequency: "m"
+  units: "Thousands"
+  units_short: "k"
+  better: "none"
+  limitations: "Begins December 2000; survey response rates have fallen."
+- key: "quits_rate"
+  name: "Quits Rate (JOLTS)"
+  source: "fred"
+  series_id: "JTSQUR"
+  category: "labor"
+  frequency: "m"
+  units: "Percent"
+  units_short: "%"
+  better: "none"
+- key: ism_pmi
+  name: ISM Manufacturing and Services PMI
+  source: fred
+  category: business
+  frequency: m
+  units: Index
+  units_short: Index
+  available: false
+  unavailable_reason: The Institute for Supply Management withdrew its PMI data from FRED in 2016 and licenses it commercially. Free alternatives planned - regional Federal Reserve manufacturing surveys (e.g. Philadelphia, Empire State).
+- key: "industrial_production"
+  name: "Industrial Production Index"
+  source: "fred"
+  series_id: "INDPRO"
+  category: "business"
+  frequency: "m"
+  units: "Index 2017=100"
+  units_short: "Index"
+  better: "up"
+  vintages: true
+- key: "capacity_utilization"
+  name: "Capacity Utilization - Total Industry"
+  source: "fred"
+  series_id: "TCU"
+  category: "business"
+  frequency: "m"
+  units: "Percent of capacity"
+  units_short: "%"
+  better: "none"
+- key: "retail_sales"
+  name: "Advance Retail Sales - Retail Trade and Food Services"
+  source: "fred"
+  series_id: "RSAFS"
+  category: "consumption"
+  frequency: "m"
+  units: "Millions of Dollars"
+  units_short: "USD mn"
+  better: "up"
+  vintages: true
+  limitations: "Nominal - part of any increase is inflation. Advance estimates are revised."
+- key: "real_retail_sales"
+  name: "Advance Real Retail and Food Services Sales"
+  source: "fred"
+  series_id: "RRSFS"
+  category: "consumption"
+  frequency: "m"
+  units: "Millions of 1982-84 CPI Adjusted Dollars"
+  units_short: "USD mn"
+  better: "up"
+- key: "consumer_sentiment"
+  name: "University of Michigan Consumer Sentiment"
+  source: "fred"
+  series_id: "UMCSENT"
+  category: "business"
+  frequency: "m"
+  units: "Index 1966:Q1=100"
+  units_short: "Index"
+  better: "up"
+  limitations: "FRED may lag the newest release by one month under the survey's licence; the Conference Board Consumer Confidence index is commercial and not included."
+- key: "business_confidence_oecd"
+  name: "Business Tendency Surveys - Manufacturing Confidence (OECD, U.S.)"
+  source: "fred"
+  series_id: "BSCICP03USM665S"
+  category: "business"
+  frequency: "m"
+  units: "Normalised (long-term average = 100)"
+  units_short: "Index"
+  better: "up"
+  limitations: "OECD composite that may be discontinued or re-based; verify after first ingest."
+- key: "consumer_credit_total"
+  name: "Total Consumer Credit Outstanding"
+  source: "fred"
+  series_id: "TOTALSL"
+  category: "household_debt"
+  frequency: "m"
+  units: "Billions of Dollars"
+  units_short: "USD bn"
+  better: "none"
+- key: "revolving_credit"
+  name: "Revolving Consumer Credit (mostly credit cards)"
+  source: "fred"
+  series_id: "REVOLSL"
+  category: "household_debt"
+  frequency: "m"
+  units: "Billions of Dollars"
+  units_short: "USD bn"
+  better: "none"
+- key: "auto_loans"
+  name: "Motor Vehicle Loans Owned and Securitized"
+  source: "fred"
+  series_id: "MVLOAS"
+  category: "household_debt"
+  frequency: "q"
+  units: "Billions of Dollars"
+  units_short: "USD bn"
+  better: "none"
+- key: "household_mortgage_debt"
+  name: "Households and Nonprofits - One-to-Four-Family Residential Mortgages (Liability)"
+  source: "fred"
+  series_id: "HHMSDODNS"
+  category: "household_debt"
+  frequency: "q"
+  units: "Billions of Dollars"
+  units_short: "USD bn"
+  better: "none"
+- key: "cc_delinquency"
+  name: "Delinquency Rate on Credit Card Loans (commercial banks)"
+  source: "fred"
+  series_id: "DRCCLACBS"
+  category: "household_debt"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "down"
+- key: "consumer_loan_delinquency"
+  name: "Delinquency Rate on Consumer Loans (commercial banks)"
+  source: "fred"
+  series_id: "DRCLACBS"
+  category: "household_debt"
+  frequency: "q"
+  units: "Percent"
+  units_short: "%"
+  better: "down"
+- key: household_bankruptcies
+  name: Household bankruptcy filings
+  source: hud
+  category: household_debt
+  frequency: q
+  units: Filings
+  units_short: ""
+  available: false
+  unavailable_reason: Published by the U.S. Courts as statistical tables (no API). Planned as a file-based connector.
+- key: sahm_rule_realtime
+  name: Real-time Sahm Rule Recession Indicator
+  source: fred
+  series_id: SAHMREALTIME
+  category: recession
+  frequency: m
+  units: Percentage points
+  units_short: pp
+  better: down
+  description: 3-month average unemployment rate minus its low over the prior 12 months, computed with the data available at each point in time.
+  why_it_matters: Readings of 0.50 or more have occurred early in every U.S. recession since 1970.
+  limitations: Triggered in 2024 without a recession being declared; immigration-driven labor force growth can raise unemployment without layoffs. An indicator, not a forecast.
+- key: nber_recession
+  name: NBER Recession Indicator (monthly)
+  source: fred
+  series_id: USREC
+  category: recession
+  frequency: m
+  units: 1 = recession, 0 = expansion
+  units_short: flag
+  better: none
+  description: NBER-based recession indicator; 1 for months from the period following the peak through the trough.
+  why_it_matters: Confirmed recession periods - used to shade charts and for cycle comparisons.
+  limitations: NBER dates recessions after the fact, often 6-18 months later. The current month is 0 until NBER announces otherwise.
+- key: recession_probability
+  name: Smoothed U.S. Recession Probabilities (Chauvet-Piger model)
+  source: fred
+  series_id: RECPROUSM156N
+  category: recession
+  frequency: m
+  units: Percent
+  units_short: "%"
+  better: down
+  listing: model
+  description: Probability that the U.S. was in recession in a given month, from a dynamic-factor Markov-switching model using payrolls, industrial production, real income and real sales.
+  why_it_matters: A model-based estimate of whether a recession had already started, not a forecast.
+  limitations: Model output (not an observation), published with a ~2 month lag, and revised.
+- key: leading_index
+  name: Conference Board Leading Economic Index
+  source: fred
+  category: recession
+  frequency: m
+  units: Index
+  units_short: Index
+  available: false
+  unavailable_reason: Proprietary to The Conference Board (subscription). Components such as claims, permits, the yield curve and sentiment are tracked individually instead.

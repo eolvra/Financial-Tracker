@@ -1,0 +1,13 @@
+# Countries use ISO 3166-1 alpha-3 codes (EMU = euro area). US sub-national levels are
+# added as housing data sources are integrated.
+- {code: US,  name: United States, level: country, currency_code: USD}
+- {code: CHN, name: China, level: country, currency_code: CNY}
+- {code: GBR, name: United Kingdom, level: country, currency_code: GBP}
+- {code: EMU, name: Euro area, level: country, currency_code: EUR}
+- {code: JPN, name: Japan, level: country, currency_code: JPY}
+- {code: CAN, name: Canada, level: country, currency_code: CAD}
+- {code: CHE, name: Switzerland, level: country, currency_code: CHF}
+- {code: AUS, name: Australia, level: country, currency_code: AUD}
+- {code: IND, name: India, level: country, currency_code: INR}
+- {code: BRA, name: Brazil, level: country, currency_code: BRL}
+- {code: MEX, name: Mexico, level: country, currency_code: MXN}

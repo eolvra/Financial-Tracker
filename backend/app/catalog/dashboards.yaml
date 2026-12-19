@@ -1,0 +1,130 @@
+# Dashboard layout. Each section lists catalog indicator keys and/or a widget that the
+# frontend renders specially. An indicator may appear on several dashboards.
+dashboards:
+  - slug: markets
+    title: U.S. Financial Markets
+    short_title: Markets
+    purpose: Overview of U.S. stock, bond, credit and money-market conditions and Federal Reserve policy.
+    sections:
+      - id: equities
+        title: Stock market
+        indicators: [sp500, djia, nasdaq_composite, vix, russell_2000, equity_valuation, market_breadth]
+      - id: rates
+        title: Treasury yields
+        widget: yield_curve
+        indicators: [ust_3m, ust_2y, ust_5y, ust_10y, ust_30y, spread_10y_2y, spread_10y_3m]
+      - id: real
+        title: Real yields and inflation compensation
+        indicators: [tips_10y, tips_5y, breakeven_10y, breakeven_5y]
+      - id: credit
+        title: Corporate credit
+        indicators: [ig_yield, hy_yield, ig_oas, hy_oas, baa_10y_spread]
+      - id: fed
+        title: Federal Reserve and monetary policy
+        widget: fed_balance_sheet
+        indicators: [fed_funds_effective, fed_target_upper, fed_target_lower, fed_funds_monthly, fed_total_assets, fed_treasury_holdings, fed_mbs_holdings, reserve_balances, fomc_announcements]
+      - id: other
+        title: Commodities, dollar, debt and financial conditions
+        indicators: [wti_oil, brent_oil, gold, dollar_broad, mortgage_30y, nfci, stl_fsi, federal_debt, federal_debt_gdp, treasury_issuance]
+  - slug: currency
+    title: Currency & Global Purchasing Power
+    short_title: Currency
+    purpose: How currencies, inflation and purchasing power compare across countries, with the U.S. as the reference point.
+    sections:
+      - id: fx
+        title: Exchange rates against the U.S. dollar
+        widget: fx_compare
+        indicators: [fx_aud, fx_brl, fx_cad, fx_cny, fx_eur, fx_inr, fx_jpy, fx_mxn, fx_chf, fx_gbp]  # alphabetical by country; no country is featured
+      - id: real
+        title: Real and effective exchange rates
+        indicators: [us_reer, dollar_broad]
+      - id: ppp
+        title: Purchasing power across countries
+        indicators: [ppp_gdp_per_capita, intl_inflation_wages]
+  - slug: inflation
+    title: Inflation & Cost of Living
+    short_title: Inflation
+    purpose: The real impact of inflation on household purchasing power.
+    sections:
+      - id: measures
+        title: Inflation measures
+        indicators: [cpi, core_cpi, pce_price, core_pce_price, ppi_final_demand, ppi_all_commodities]
+      - id: expectations
+        title: Inflation expectations
+        indicators: [breakeven_5y, breakeven_10y, umich_inflation_expectations]
+      - id: categories
+        title: Price changes by category
+        widget: category_inflation
+        indicators: [cpi_shelter, cpi_food, cpi_energy, cpi_transportation, cpi_medical, cpi_medical_services, cpi_education_communication, cpi_motor_insurance, cpi_recreation, cpi_apparel, cpi_other]
+      - id: income
+        title: Income and purchasing power
+        widget: purchasing_power_calculator
+        indicators: [avg_hourly_earnings, real_weekly_earnings, median_household_income_real, median_household_income_nominal, pce_nominal, savings_rate, debt_service_ratio]
+  - slug: housing
+    title: U.S. Housing Market
+    short_title: Housing
+    purpose: National housing conditions now; state, metro and county drill-down as those sources are integrated.
+    sections:
+      - id: prices
+        title: Home prices
+        indicators: [case_shiller_national, fhfa_hpi, median_price_houses_sold, median_price_new_houses, median_price_existing]
+      - id: supply
+        title: Supply and construction
+        indicators: [housing_starts, building_permits, housing_completions, new_home_months_supply, homeowner_vacancy, rental_vacancy]
+      - id: demand
+        title: Sales
+        indicators: [new_home_sales, existing_home_sales]
+      - id: listings
+        title: Listing market (commercial data)
+        indicators: [active_listings, new_listings, days_on_market, price_reduced_count, median_listing_price]
+      - id: mortgage
+        title: Mortgage and credit conditions
+        indicators: [mortgage_30y, mortgage_15y, mortgage_delinquency, housing_market_gaps]
+  - slug: economy
+    title: Economic Health & Recession Monitor
+    short_title: Economy
+    purpose: The overall health of the U.S. economy and developing weaknesses.
+    sections:
+      - id: recession
+        title: Recession monitor
+        widget: recession_panel
+        indicators: [sahm_rule_realtime, spread_10y_3m, spread_10y_2y, initial_claims, recession_probability, nber_recession, leading_index]
+      - id: growth
+        title: Economic growth
+        indicators: [real_gdp_growth, real_gdp, nominal_gdp, real_gdp_per_capita, real_pce, real_private_investment, real_government_spending, trade_balance]
+      - id: labor
+        title: Employment
+        indicators: [unemployment_rate, nonfarm_payrolls, initial_claims, continuing_claims, participation_rate, employment_population, job_openings, quits_rate, avg_hourly_earnings]
+      - id: business
+        title: Business and consumer conditions
+        indicators: [ism_pmi, industrial_production, capacity_utilization, retail_sales, real_retail_sales, consumer_sentiment, business_confidence_oecd]
+      - id: household
+        title: Household financial health
+        indicators: [consumer_credit_total, revolving_credit, auto_loans, household_mortgage_debt, cc_delinquency, consumer_loan_delinquency, mortgage_delinquency, savings_rate, debt_service_ratio, household_bankruptcies]
+  - slug: decisions
+    title: Personal Financial Decision Center
+    short_title: Decisions
+    purpose: Decision-support tools that combine the other dashboards. Not personalized financial advice.
+    sections:
+      - id: context
+        title: Current conditions that matter for big decisions
+        indicators: [mortgage_30y, mortgage_15y, case_shiller_national, fed_funds_effective, ust_10y, tips_10y, cpi, unemployment_rate]
+      - id: tools
+        title: Calculators
+        widget: decision_tools
+        indicators: []
+
+# Landing page KPI strip (the eight first-milestone series plus context)
+landing:
+  - title: Markets
+    indicators: [sp500, vix, ust_10y, hy_oas]
+  - title: Monetary policy
+    indicators: [fed_funds_effective, ust_2y, spread_10y_2y, fed_total_assets]
+  - title: Inflation
+    indicators: [cpi, core_pce_price, breakeven_10y]
+  - title: Economy
+    indicators: [unemployment_rate, real_gdp_growth, initial_claims, sahm_rule_realtime]
+  - title: Housing
+    indicators: [mortgage_30y, case_shiller_national, housing_starts]
+  - title: Currency & conditions
+    indicators: [dollar_broad, us_reer, nfci]

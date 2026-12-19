@@ -35,6 +35,7 @@ from app.models import (
 )
 from app.pipeline.status import compute_status
 from app.pipeline.validate import Finding, metadata_mismatch, run_checks
+from app.logging_setup import redact
 
 log = logging.getLogger(__name__)
 
@@ -235,7 +236,7 @@ def ingest_indicator(
     except Exception as exc:  # noqa: BLE001 - every failure is logged, never swallowed silently
         session.rollback()
         ind = session.merge(ind)
-        msg = f"{type(exc).__name__}: {exc}"
+        msg = redact(f"{type(exc).__name__}: {exc}")  # errors are shown in the UI: strip API keys
         log.warning("Refresh failed for %s: %s", ind.key, msg)
         ind.last_error = msg[:2000]
         ind.last_retrieved_at = now

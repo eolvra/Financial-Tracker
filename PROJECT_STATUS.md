@@ -45,7 +45,7 @@ be built out on.
 
 | Item | Status |
 |---|---|
-| Backend unit + API tests | **Pass** (41/41) on PostgreSQL 16 |
+| Backend unit + API tests | **Pass** (42/42) on PostgreSQL 16 |
 | Frontend type check and production build | **Pass** |
 | UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
 | **FRED integration against the live API** | **Working** on the owner's Windows PC (2026-12-19): live values loaded (e.g. CPI Nov 2026, effective fed funds, mortgage rates). First live refresh: 127 of 128 FRED series loaded; the one rejection (CPI motor vehicle insurance, CUSR0000SETE, "series does not exist") is now marked unavailable and moves to the BLS connector in Phase 2. |
@@ -63,6 +63,7 @@ be built out on.
 - **Phase 6:** Performance (materialized summaries), export (Excel/PDF), frontend tests, authentication and HTTPS for remote access, cloud deployment guide.
 
 ## Known issues / limitations
+- Fixed 2026-12-19: request logs printed the FRED API key (httpx logs full URLs). httpx request logging is now off, and every log line and stored error is redacted (`api_key=***`).
 - Call-outs and outlier checks (fixed 2026-12-19): "sharp move" and outlier checks now measure prices, indexes, FX and dollar amounts in percent, against the last 10 years, so series that grew many times over (oil since 1987, trade balance since 1992, PPI since 1913) no longer look outsized. Rates and spreads still use percentage points.
 - ICE BofA spreads (e.g. high-yield OAS) carry only about 3 years of history on FRED, so their percentiles say "since records began in 2023".
 - S&P 500 and Dow history on FRED is ~10 years; ICE BofA corporate series may be restricted; existing home sales ~13 months.

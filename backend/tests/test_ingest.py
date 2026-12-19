@@ -97,3 +97,9 @@ def test_outlier_flagged_but_kept(db):
     ind = db.scalar(select(Indicator).where(Indicator.key == "unemployment_rate"))
     assert load_series(db, ind.id).iloc[-1] == 160.0
     assert any(i.check == "outlier" for i in db.scalars(select(DataQualityIssue).where(DataQualityIssue.indicator_id == ind.id)))
+
+
+def test_api_keys_are_redacted():
+    from app.logging_setup import redact
+    s = "GET https://api.stlouisfed.org/fred/series?series_id=X&api_key=abc123def&file_type=json"
+    assert "abc123def" not in redact(s) and "api_key=***" in redact(s)

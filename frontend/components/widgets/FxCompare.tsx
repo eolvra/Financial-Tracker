@@ -8,11 +8,12 @@ import StatusBadge from "../StatusBadge";
 import type { Card } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 
+const CURRENCY: Record<string, string> = { AUS: "Australian dollars", BRA: "Brazilian reais", CAN: "Canadian dollars", CHN: "Chinese yuan", EMU: "euros", IND: "Indian rupees", JPN: "Japanese yen", MEX: "Mexican pesos", CHE: "Swiss francs", GBR: "British pounds" };
 const COUNTRY: Record<string, string> = { AUS: "Australia", BRA: "Brazil", CAN: "Canada", CHN: "China", EMU: "Euro area", IND: "India", JPN: "Japan", MEX: "Mexico", CHE: "Switzerland", GBR: "United Kingdom" };
 const DEFAULT = ["CAN", "CHN", "EMU", "JPN", "MEX", "GBR"];
 const MAX = 8; // categorical palette has eight validated slots
 
-interface Resp { basis: string; series: { key: string; name: string; geography: string; quote: string; units: string; status: any; change_pct: number | null; start_date?: string; end_date?: string; points: [string, number][] }[] }
+interface Resp { basis: string; series: { key: string; name: string; geography: string; quote: string; units: string; status: any; change_pct: number | null; start_date?: string; end_date?: string; points: [string, number][]; rates?: [string, number][]; start_rate?: number }[] }
 
 export default function FxCompare({ cards }: { cards: Card[] }) {
   const [years, setYears] = useState("10");
@@ -28,7 +29,10 @@ export default function FxCompare({ cards }: { cards: Card[] }) {
     type: "scatter" as const, mode: "lines" as const, name: COUNTRY[s.geography] ?? s.geography,
     x: s.points.map((p) => p[0]), y: s.points.map((p) => p[1]), connectgaps: false,
     line: { width: 2, color: cssVar(SERIES[slots[s.geography] ?? 0]) },
-    hovertemplate: `%{y:.1f}<extra>${COUNTRY[s.geography]}</extra>`,
+    customdata: s.rates ? s.points.map((p) => s.rates!.find((r) => r[0] === p[0])?.[1] ?? null) : undefined,
+    hovertemplate: s.rates
+      ? `%{y:.1f} · $1 = %{customdata:,.4~f} ${CURRENCY[s.geography] ?? ""}<extra>${COUNTRY[s.geography]}</extra>`
+      : `%{y:.1f}<extra>${COUNTRY[s.geography]}</extra>`,
   }));
   const toggle = (g: string) => {
     if (selected.includes(g)) {
@@ -54,6 +58,7 @@ export default function FxCompare({ cards }: { cards: Card[] }) {
         {traces.some((t) => t.x.length) ? <Chart data={traces} height={300} yTitle="Index, start = 100" /> : <div className="text-sm muted h-[300px] flex items-center justify-center">Exchange-rate data not loaded yet.</div>}
         <HowToRead>
           <p>Each line tracks <b>how many units of that currency one U.S. dollar buys</b>, set to 100 at the start of the range. <b>Above 100</b>: the dollar buys more of that currency than at the start (the dollar strengthened); <b>below 100</b>: it buys less (the dollar weakened).</p>
+          <p><b>Hover</b> over a line to see the actual rate on that date, e.g. &quot;96.0 · $1 = 19.84 Mexican pesos&quot;. For the full history of the rate itself, click that currency&apos;s card below.</p>
           <p>Example: a line at 120 means a dollar buys 20% more of that currency than at the start, so that country&apos;s goods got cheaper for Americans, before any difference in inflation. Pick up to {MAX} countries with the buttons.</p>
         </HowToRead>
       </Panel>

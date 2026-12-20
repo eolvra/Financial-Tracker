@@ -132,7 +132,8 @@ def fx_compare(keys: str | None = None, start: dt.date | None = None, db: Sessio
         rebased = w / w.iloc[0] * 100
         weekly = rebased.resample("W-FRI").last().dropna()
         out.append({**entry, "start_date": w.index[0].date().isoformat(), "end_date": w.index[-1].date().isoformat(),
-                    "change_pct": float(rebased.iloc[-1] - 100), "points": points(weekly)})
+                    "change_pct": float(rebased.iloc[-1] - 100), "points": points(weekly),
+                    "start_rate": float(w.iloc[0]), "rates": points(w.resample("W-FRI").last().dropna())})
     return {"basis": "Foreign currency per U.S. dollar, start = 100 (weekly, Friday close). Above 100 = the dollar has appreciated against that currency.",
             "value_type": "derived", "series": out}
 

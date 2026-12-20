@@ -118,7 +118,7 @@ dashboards:
     sections:
       - id: context
         title: Current conditions that matter for big decisions
-        indicators: [mortgage_30y, mortgage_15y, case_shiller_national, fed_funds_effective, ust_10y, tips_10y, cpi, unemployment_rate]
+        indicators: [mortgage_30y, mortgage_15y, sofr_30d, case_shiller_national, cpi_rent, fed_funds_effective, ust_10y, tips_10y, cpi, deposit_rate_savings, unemployment_rate, unemployment_duration_median]
       - id: tools
         title: Calculators
         widget: decision_tools

@@ -1894,3 +1894,41 @@
   better: "none"
   description: "Repeat-sales price index for single-family homes with Fannie Mae or Freddie Mac purchase mortgages, Pacific, seasonally adjusted."
   limitations: "Conforming-loan purchases only: excludes cash sales and jumbo loans, so it understates price swings in expensive markets."
+
+# ---------------------------------------------------------------- decision tools (Phase 5)
+- key: sofr_30d
+  name: 30-Day Average SOFR
+  source: fred
+  series_id: SOFR30DAYAVG
+  category: rates
+  frequency: d
+  units: Percent
+  units_short: "%"
+  better: none
+  description: 30-day compounded average of the Secured Overnight Financing Rate, published by the New York Fed.
+  why_it_matters: The index most new adjustable-rate mortgages reset to (rate = index + margin) once the fixed period ends.
+  limitations: Starts 2018. Today's value says nothing about where the index will be when an ARM resets.
+- key: unemployment_duration_median
+  name: Median Duration of Unemployment
+  source: fred
+  series_id: UEMPMED
+  category: labor
+  frequency: m
+  units: Weeks
+  units_short: Weeks
+  better: down
+  description: Median number of weeks that currently unemployed people have been looking for work (BLS household survey).
+  why_it_matters: A reference point for how many months of expenses an emergency fund may need to cover.
+  limitations: A median for everyone unemployed; individual job searches vary widely by field, region and seniority.
+- key: deposit_rate_savings
+  name: National Average Rate on Savings Accounts
+  source: fred
+  series_id: SNDR
+  category: rates
+  frequency: m
+  units: Percent
+  units_short: "%"
+  better: up
+  description: FDIC national average interest rate paid on savings accounts.
+  why_it_matters: What typical savings earn, to compare with inflation; high-yield accounts usually pay well above this average.
+  limitations: An average across all banks and balances, weighted toward large banks that pay little. Not a rate any one account offers.

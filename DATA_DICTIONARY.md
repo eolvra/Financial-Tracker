@@ -419,12 +419,16 @@ Decision-support tools that combine the other dashboards. Not personalized finan
 |---|---|---|---|---|---|
 | `mortgage_30y` | 30-Year Fixed Mortgage Rate (Freddie Mac PMMS) | FRED [MORTGAGE30US](https://fred.stlouisfed.org/series/MORTGAGE30US) | Percent | Weekly | Average 30-year fixed rate on conforming conventional mortgages, from Freddie Mac's weekly survey. _Limitations:_ An average for prime borrowers with ~20% down; individual quotes vary with credit, points and loan size. |
 | `mortgage_15y` | 15-Year Fixed Mortgage Rate (Freddie Mac PMMS) | FRED [MORTGAGE15US](https://fred.stlouisfed.org/series/MORTGAGE15US) | Percent | Weekly | Average 15-year fixed rate from Freddie Mac's weekly survey. |
+| `sofr_30d` | 30-Day Average SOFR | FRED [SOFR30DAYAVG](https://fred.stlouisfed.org/series/SOFR30DAYAVG) | Percent | Daily | 30-day compounded average of the Secured Overnight Financing Rate, published by the New York Fed. _Limitations:_ Starts 2018. Today's value says nothing about where the index will be when an ARM resets. |
 | `case_shiller_national` | S&P CoreLogic Case-Shiller U.S. National Home Price Index | FRED [CSUSHPINSA](https://fred.stlouisfed.org/series/CSUSHPINSA) | Index Jan 2000=100 | Monthly | Repeat-sales index of single-family home prices (not seasonally adjusted). _Limitations:_ Published with a ~2 month lag; not seasonally adjusted, so compare year-over-year. |
+| `cpi_rent` | CPI - Rent of Primary Residence | Bureau of Labor Statistics Public Data API [CUSR0000SEHA](https://data.bls.gov/timeseries/CUSR0000SEHA) | Index 1982-1984=100 | Monthly | What tenants pay for rent, seasonally adjusted. Seasonally adjusted; loaded directly from BLS. |
 | `fed_funds_effective` | Effective Federal Funds Rate | FRED [DFF](https://fred.stlouisfed.org/series/DFF) | Percent | Daily | Volume-weighted median rate on overnight unsecured loans between banks (the Fed's policy rate in practice). _Limitations:_ Since 2008 the Fed sets a target range; this rate trades inside it. |
 | `ust_10y` | 10-Year Treasury Constant Maturity Yield | FRED [DGS10](https://fred.stlouisfed.org/series/DGS10) | Percent | Daily | Market yield on 10-year U.S. Treasury notes, constant maturity basis. _Limitations:_ Reflects inflation expectations, growth expectations and a term premium together; this series alone cannot separate them. |
 | `tips_10y` | 10-Year TIPS Yield (real) | FRED [DFII10](https://fred.stlouisfed.org/series/DFII10) | Percent | Daily | Market yield on 10-year Treasury Inflation-Protected Securities, i.e. a real (inflation-adjusted) yield. _Limitations:_ Starts in 2003. TIPS liquidity is lower than nominal Treasuries. |
 | `cpi` | Consumer Price Index for All Urban Consumers (CPI-U) | FRED [CPIAUCSL](https://fred.stlouisfed.org/series/CPIAUCSL) | Index 1982-1984=100 | Monthly | Average change in prices paid by urban consumers for a basket of goods and services (BLS), seasonally adjusted. _Limitations:_ The index level is shown as published; inflation rates (YoY %) are derived by this platform. Seasonally adjusted values are revised each February for five years. _ALFRED vintages stored._ |
+| `deposit_rate_savings` | National Average Rate on Savings Accounts | FRED [SNDR](https://fred.stlouisfed.org/series/SNDR) | Percent | Monthly | FDIC national average interest rate paid on savings accounts. _Limitations:_ An average across all banks and balances, weighted toward large banks that pay little. Not a rate any one account offers. |
 | `unemployment_rate` | Unemployment Rate | FRED [UNRATE](https://fred.stlouisfed.org/series/UNRATE) | Percent | Monthly | Share of the labor force without a job and actively looking (BLS household survey). _Limitations:_ Survey-based with a margin of error of roughly +/-0.2 percentage points month to month. Does not count discouraged workers. _ALFRED vintages stored._ |
+| `unemployment_duration_median` | Median Duration of Unemployment | FRED [UEMPMED](https://fred.stlouisfed.org/series/UEMPMED) | Weeks | Monthly | Median number of weeks that currently unemployed people have been looking for work (BLS household survey). _Limitations:_ A median for everyone unemployed; individual job searches vary widely by field, region and seniority. |
 
 
 ### Calculators
@@ -444,4 +448,4 @@ _Widget: `decision_tools`._
 | `ust_20y` | 20-Year Treasury Constant Maturity Yield | [DGS20](https://fred.stlouisfed.org/series/DGS20) | Percent | Daily |
 
 ---
-172 catalog entries; 161 available from integrated sources.
+175 catalog entries; 164 available from integrated sources.

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { apiGet } from "@/lib/api";
+import { apiGet, useApi } from "@/lib/api";
 import { Panel } from "../Common";
+import { EmergencyFund, FixedVsArm, Refinance, RentVsBuy, SavingsVsInflation, type Defaults } from "./DecisionCalculators";
 
 interface Mort { rate: number; rate_source: string; loan_amount: number; monthly_payment: number; monthly_payment_with_extra: number; monthly_escrow: number; monthly_total: number; months_to_payoff: number; total_interest: number; total_paid: number; note: string }
 
@@ -10,6 +11,8 @@ const usd = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits
 export default function DecisionTools() {
   const [f, setF] = useState({ price: "400000", down_payment: "80000", rate: "", years: "30", extra_monthly: "0", property_tax_annual: "4800", insurance_annual: "1800" });
   const [res, setRes] = useState<Mort | null>(null);
+  const { data: def } = useApi<{ defaults: Defaults; note: string }>("/calculators/defaults");
+  const dv = def?.defaults ?? null;
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const run = () => {
@@ -44,15 +47,29 @@ export default function DecisionTools() {
           </div>
         )}
       </Panel>
-      <Panel title="Coming in Phase 5">
-        <ul className="text-[12.5px] muted list-disc pl-5 leading-relaxed">
-          <li>Rent-versus-buy comparison over different ownership periods (closing costs, appreciation and opportunity cost scenarios)</li>
-          <li>Fixed versus adjustable-rate comparison and refinancing break-even</li>
-          <li>Emergency-fund and savings-versus-inflation tools</li>
-          <li>Scenario analysis (rates +1%, home prices −10%, inflation stays elevated), clearly labelled as hypothetical</li>
-        </ul>
-        <div className="text-[11px] faint mt-2">Listed so the gap is visible; these are not built yet.</div>
+      <Panel title="Starting values from the latest data" note={def?.note ?? "Loading the latest rates and inflation figures…"}>
+        {def && Object.keys(def.defaults).length === 0 && <div className="text-sm muted">No market data loaded yet; the tools still work with your own numbers.</div>}
+        {def && Object.keys(def.defaults).length > 0 && (
+          <div className="overflow-auto max-h-[300px]">
+            <table className="data">
+              <thead><tr><th>Input</th><th className="text-right">Value</th><th>As of</th></tr></thead>
+              <tbody>
+                {Object.entries(def.defaults).map(([k, d]) => (
+                  <tr key={k}><td>{d.source}{d.kind === "history" && <span className="faint"> (past, not a forecast)</span>}</td>
+                    <td className="num text-right">{k === "unemployment_duration_median" ? `${d.value} wks` : `${d.value}%`}</td>
+                    <td className="num faint">{d.from ? `${d.from.slice(0, 4)}–` : ""}{d.as_of}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="text-[11px] faint mt-2">Not built yet: scenario analysis across the whole app (rates +1 point, home prices −10%, inflation stays high), planned for a later phase.</div>
       </Panel>
+      <div className="lg:col-span-2"><RentVsBuy defaults={dv} /></div>
+      <FixedVsArm defaults={dv} />
+      <Refinance defaults={dv} />
+      <EmergencyFund defaults={dv} />
+      <SavingsVsInflation defaults={dv} />
     </div>
   );
 }

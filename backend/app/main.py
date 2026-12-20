@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, dashboards, indicators, locations, meta, quality, watchlists, world
+from app.api.routes import admin, dashboards, decisions, indicators, locations, meta, quality, watchlists, world
 from app.config import get_settings
 from app.logging_setup import configure_logging
 
@@ -19,5 +19,5 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (meta, indicators, dashboards, locations, world, quality, watchlists, admin):
+for r in (meta, indicators, dashboards, decisions, locations, world, quality, watchlists, admin):
     app.include_router(r.router, prefix="/api/v1")

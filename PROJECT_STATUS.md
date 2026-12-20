@@ -59,11 +59,11 @@ be built out on.
 - Currency dashboard, "Purchasing power across countries": chart comparing up to 8 countries with the U.S. as a dotted reference line, and a sortable, searchable table of every country (alphabetical by default; no country featured). Derived and labelled: whole-economy price level and consumer cost of living vs the U.S. (PPP factor for private consumption / exchange rate, same year) and "what $100 buys". Comparability notes and how-to-read guides for each view.
 - The "GDP per capita, PPP" placeholder card is replaced by this comparison; the remaining placeholder now covers OECD wages and housing affordability only. Catalog entries removed from the catalog now leave all dashboards on sync (history kept).
 
-**Phase 5: Personal Decision Center tools** (built 2026-12-20; tested and smoke-tested with synthetic scratch data; **live check pending on the owner's PC**)
+**Phase 5: Personal Decision Center tools** (built 2026-12-20; verified live on the owner's PC the same day: every pre-filled input shows a live value with its source and date)
 - Kept: mortgage payment/amortization calculator and purchasing-power calculator.
 - New: rent vs buy (net worth of each choice year by year, break-even year), fixed vs adjustable rate (four labelled index scenarios incl. worst case at every cap, payment paths, cost vs fixed counting balance still owed), refinance break-even (quick rule and true break-even counting balance owed, optional rolled-in costs), emergency fund (target, gap, months to reach it, median unemployment duration for context), savings vs inflation (balance in today's dollars, real return).
 - Market inputs are pre-filled from the latest loaded data with source and date (`/api/v1/calculators/defaults`): 30/15-year mortgage averages, 30-day SOFR, 10-year Treasury, 10-year breakeven inflation, FDIC national savings rate, CPI last 12 months, and 10-year average rent (CPI) and home-price (Case-Shiller) growth, labelled as past, not a forecast. A value not loaded is left blank, never invented. Personal inputs start as example numbers labelled "Your number". Every result says it is hypothetical and not advice; income-tax effects are not modelled.
-- New FRED series: SOFR30DAYAVG (30-day average SOFR), UEMPMED (median weeks unemployed), SNDR (FDIC national savings rate). **Not yet verified live.**
+- New FRED series: SOFR30DAYAVG (30-day average SOFR), UEMPMED (median weeks unemployed), SNDR (FDIC national savings rate). Verified live 2026-12-20 (SOFR 30-day average to Dec 18, savings rate and median weeks unemployed to Nov 2026).
 - No free source publishes a current ARM rate (Freddie Mac ended its 5/1 ARM survey in 2022), so the ARM starting rate is entered by the user.
 
 **Tests**: 78 backend tests (incl. Phase 5 decision-tool math and endpoints) (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
@@ -84,15 +84,14 @@ be built out on.
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Live check of Phase 5 decision tools on the owner's PC.
-2. Rest of Phase 3: OECD wages and housing affordability; county-level housing.
-3. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
+1. Rest of Phase 3: OECD wages and housing affordability; county-level housing.
+2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
 - **Phase 2 (remaining):** gold via IMF; FOMC announcements timeline.
 - **Phase 3:** County-level housing (state and metro are built); OECD wages and house-price-to-income by country (World Bank PPP, price levels and inflation are built); household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
 - **Phase 4:** Scenario engine (rates +1%, home prices −10%, etc.), cross-indicator relationship views in the UI, inflation-adjusted series toggle (real home prices, real wages), monthly/annual aggregation toggle.
-- **Phase 5:** Live check of the new tools and their three FRED series; tax effects in rent vs buy (not modelled); scenario analysis depends on Phase 4.
+- **Phase 5:** Tax effects in rent vs buy (not modelled); scenario analysis depends on Phase 4.
 - **Phase 6:** Performance (materialized summaries), export (Excel/PDF), frontend tests, authentication and HTTPS for remote access, cloud deployment guide.
 
 ## Known issues / limitations

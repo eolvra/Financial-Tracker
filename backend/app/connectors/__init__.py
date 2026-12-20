@@ -1,8 +1,21 @@
-"""Connector registry. Add new sources here once their connector is verified."""
+"""Connector registry. A source's catalog entry stays "planned" until its connector has been
+verified against the live API (see sources.yaml)."""
 from app.connectors.base import Connector, ConnectorError, ConnectorNotConfigured, FetchResult
+from app.connectors.bea import BeaConnector
+from app.connectors.bls import BlsConnector
+from app.connectors.census import CensusConnector
+from app.connectors.fhfa import FhfaConnector
 from app.connectors.fred import FredConnector
+from app.connectors.treasury import TreasuryConnector
 
-CONNECTORS: dict[str, type] = {"fred": FredConnector}
+CONNECTORS: dict[str, type] = {
+    "fred": FredConnector,
+    "bls": BlsConnector,
+    "treasury": TreasuryConnector,
+    "bea": BeaConnector,
+    "census": CensusConnector,
+    "fhfa": FhfaConnector,
+}
 
 
 def get_connector(source_code: str) -> Connector:

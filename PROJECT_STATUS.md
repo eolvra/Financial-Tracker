@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-19 · Milestone: **Phase 1 — foundation and first working dashboards**_
+_Last updated: 2026-12-19 · Milestone: **Phase 2 — direct official-source connectors (built, awaiting live verification)**_
 
 The platform is **not complete**. This milestone is the foundation the six dashboards will
 be built out on.
@@ -37,26 +37,34 @@ be built out on.
 - Rule-based only (`backend/app/analytics/callouts.py`): readings beyond the 95th/5th percentile of 20 years, highest/lowest in 5+ years, 3-month moves ≥2.5× typical, rates/spreads changing sign, stale or failed data. At most 2 per category in the ranked lists so one area cannot crowd out the rest. Each links to the indicator.
 - Trending series (price indexes, dollar amounts, payrolls, GDP levels …) are now ranked by their **12-month change** rather than their level, which was always near the 99th percentile and therefore misleading. Configurable per indicator with `percentile_basis` in the catalog.
 
+**Phase 2 connectors** (built 2026-12-19, **not yet verified against the live APIs**)
+- BLS (batched, incremental), Treasury Fiscal Data, BEA (NIPA, line-description guard), Census EITS, FHFA HPI master file. Shared HTTP helper with retries and key redaction.
+- 33 new catalog indicators (173 in total): CPI motor vehicle insurance (moved from FRED, which does not carry it) and 9 detailed CPI items, U-6, production-worker earnings, Employment Cost Index; Treasury debt to the penny, average rate on marketable debt, 10-year auction yield and bid-to-cover (replacing the "Treasury auctions" placeholder); BEA real GDP growth and contributions to growth; Census units under construction and single-family starts; FHFA purchase-only HPI for the U.S. and the nine Census divisions.
+- New dashboard sections: Detailed CPI items, What is driving growth, Home prices by region.
+- `python -m app.cli verify-sources` fetches every non-FRED indicator without storing and reports each one.
+- Migration 0002 widens the series-ID column for the longer specs.
+
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 40 backend tests (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 53 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
 | Item | Status |
 |---|---|
-| Backend unit + API tests | **Pass** (42/42) on PostgreSQL 16 |
+| Backend unit + API tests | **Pass** (53/53) on PostgreSQL 16 |
+| **BLS, Treasury, BEA, Census, FHFA against the live APIs** | **Not verified yet.** Run `verify-sources` on the owner's PC. BEA and Census need free keys. |
 | Frontend type check and production build | **Pass** |
 | UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
 | **FRED integration against the live API** | **Working** on the owner's Windows PC (2026-12-19): live values loaded (e.g. CPI Nov 2026, effective fed funds, mortgage rates). First live refresh: 127 of 128 FRED series loaded; the one rejection (CPI motor vehicle insurance, CUSR0000SETE, "series does not exist") is now marked unavailable and moves to the BLS connector in Phase 2. |
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Phase 2 connectors (BLS first), on the owner's go-ahead.
+1. Verify the Phase 2 connectors live (`verify-sources`), fix any series IDs or codes that fail, then mark those sources integrated.
 2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
-- **Phase 2:** BLS, BEA, Treasury Fiscal Data, Census, FHFA (state/metro/county) connectors; gold via IMF; FOMC announcements timeline.
+- **Phase 2 (remaining):** live verification of the five new connectors; gold via IMF; FOMC announcements timeline.
 - **Phase 3:** Housing geographic drill-down and location comparison (state → metro → county); currency dashboard PPP/GDP-per-capita/wages/cost-of-living via World Bank/OECD/IMF with comparability notes; household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
 - **Phase 4:** Scenario engine (rates +1%, home prices −10%, etc.), cross-indicator relationship views in the UI, inflation-adjusted series toggle (real home prices, real wages), monthly/annual aggregation toggle.
 - **Phase 5:** Rent vs buy, fixed vs ARM, refinancing break-even, emergency fund, savings vs inflation.

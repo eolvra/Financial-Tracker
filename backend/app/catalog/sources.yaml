@@ -24,9 +24,10 @@
   organization: U.S. Bureau of Labor Statistics
   homepage_url: https://www.bls.gov/
   api_docs_url: https://www.bls.gov/developers/
-  requires_api_key: false
+  requires_api_key: false  # strongly recommended: 500 vs 25 queries/day
   integration_status: planned
-  notes: v2 API with a free registration key allows 500 queries/day and 20 years per request.
+  notes: >-
+    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
 - code: bea
   name: Bureau of Economic Analysis API
   organization: U.S. Bureau of Economic Analysis
@@ -34,6 +35,8 @@
   api_docs_url: https://apps.bea.gov/api/signup/
   requires_api_key: true
   integration_status: planned
+  notes: >-
+    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
 - code: treasury
   name: Treasury Fiscal Data API
   organization: U.S. Department of the Treasury
@@ -41,6 +44,8 @@
   api_docs_url: https://fiscaldata.treasury.gov/api-documentation/
   requires_api_key: false
   integration_status: planned
+  notes: >-
+    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
 - code: census
   name: Census Bureau APIs
   organization: U.S. Census Bureau
@@ -48,6 +53,8 @@
   api_docs_url: https://www.census.gov/data/developers/guidance.html
   requires_api_key: true
   integration_status: planned
+  notes: >-
+    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
 - code: fhfa
   name: FHFA House Price Index
   organization: Federal Housing Finance Agency
@@ -55,7 +62,8 @@
   api_docs_url: https://www.fhfa.gov/data/hpi/datasets
   requires_api_key: false
   integration_status: planned
-  notes: National and state HPI are also available through FRED; metro/county files are downloads.
+  notes: >-
+    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
 - code: hud
   name: HUD User datasets
   organization: U.S. Department of Housing and Urban Development

@@ -101,6 +101,13 @@ worker cron ─► run_refresh(mode) ─► for each available indicator:
 One indicator failing never stops the others; failures are logged on the run, the indicator
 and the data-quality page.
 
+Connectors (`backend/app/connectors/`): `fred`, `bls`, `treasury`, `bea`, `census`, `fhfa`, all
+behind the same `fetch()` interface and the shared `http.py` helper (retries, pacing, API keys
+redacted from errors). Sources without a single series ID use a query-string "spec" in the
+catalog (`connectors/spec.py`). Two optional hooks: `prefetch()` lets a connector batch a whole
+refresh (BLS, 50 series per query), and `have_until` lets it fetch only recent history; it then
+sets `window_start` so older stored dates are not reported as missing from the source.
+
 ## Deploying to the cloud later
 
 The same `docker-compose.yml` runs on any VM (e.g. a small Linux server). For remote access

@@ -50,9 +50,18 @@ class IndicatorDef:
 
     @property
     def source_url(self) -> str | None:
-        if self.source == "fred" and self.series_id:
+        if not self.series_id:
+            return None
+        if self.source == "fred":
             return f"https://fred.stlouisfed.org/series/{self.series_id}"
-        return None
+        if self.source == "bls":
+            return f"https://data.bls.gov/timeseries/{self.series_id}"
+        return {
+            "treasury": "https://fiscaldata.treasury.gov/datasets/",
+            "bea": "https://apps.bea.gov/iTable/?reqid=19&step=2&isuri=1&categories=survey",
+            "census": "https://www.census.gov/economic-indicators/",
+            "fhfa": "https://www.fhfa.gov/data/hpi/datasets",
+        }.get(self.source)
 
     @property
     def basis(self) -> str:
@@ -120,8 +129,8 @@ def load_indicators() -> dict[str, IndicatorDef]:
             raise ValueError(f"Indicator {item.get('key')}: unknown fields {sorted(unknown)}")
         if item["key"] in out:
             raise ValueError(f"Duplicate indicator key {item['key']}")
-        if item.get("available", True) and item["source"] == "fred" and not item.get("series_id"):
-            raise ValueError(f"Indicator {item['key']}: FRED indicator needs series_id")
+        if item.get("available", True) and not item.get("series_id"):
+            raise ValueError(f"Indicator {item['key']}: an available indicator needs series_id")
         item = {**item, "units_short": item.get("units_short") or ""}
         out[item["key"]] = IndicatorDef(**item, dashboards=tuple(placement.get(item["key"], [])))
     return out

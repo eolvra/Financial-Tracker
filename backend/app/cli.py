@@ -59,6 +59,44 @@ def cmd_status() -> None:
             print(f"{r.quality_status.value:15} {r.key:32} {last:12} {(r.quality_notes or '')[:80]}")
 
 
+def cmd_verify_sources(sources: str | None) -> int:
+    """Fetch every available indicator of the given sources (default: all but FRED) and print
+    what came back. Nothing is stored. Used to verify a connector against the live API."""
+    from app.catalog import load_indicators
+    from app.connectors import get_connector
+
+    wanted = set(sources.split(",")) if sources else None
+    defs = [d for d in load_indicators().values()
+            if d.available and d.series_id and (d.source in wanted if wanted else d.source != "fred")]
+    failures = 0
+    conns: dict = {}
+    by_source: dict[str, list] = {}
+    for d in defs:
+        by_source.setdefault(d.source, []).append(d)
+    for code, ds in by_source.items():
+        print(f"== {code} ({len(ds)} indicators)")
+        try:
+            conns[code] = conn = get_connector(code)
+            if hasattr(conn, "prefetch"):
+                conn.prefetch([(d.series_id, None) for d in ds])
+        except Exception as exc:  # noqa: BLE001
+            print(f"   connector not usable: {exc}")
+            failures += len(ds)
+            continue
+        for d in ds:
+            try:
+                r = conn.fetch(d.series_id)
+                vals = [o for o in r.observations if o.value is not None]
+                if not vals:
+                    raise RuntimeError("no non-empty observations")
+                print(f"   OK   {d.key:32s} {len(r.observations):6d} obs  {vals[0].date} .. {vals[-1].date}  latest {vals[-1].value:g}")
+            except Exception as exc:  # noqa: BLE001
+                failures += 1
+                print(f"   FAIL {d.key:32s} {exc}")
+    print(f"{len(defs) - failures} of {len(defs)} indicators verified")
+    return 1 if failures else 0
+
+
 def main(argv: list[str] | None = None) -> None:
     configure_logging()
     p = argparse.ArgumentParser(prog="python -m app.cli")
@@ -72,6 +110,8 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("refresh")
     r.add_argument("--keys", help="comma-separated indicator keys (default: all)")
     r.add_argument("--vintages", action="store_true", help="fetch ALFRED vintage history for vintage-tracked indicators")
+    v = sub.add_parser("verify-sources", help="fetch (without storing) every indicator of the given sources")
+    v.add_argument("--sources", help="comma-separated source codes (default: every source except fred)")
     a = p.parse_args(argv)
     if a.cmd == "init":
         cmd_migrate()
@@ -94,6 +134,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Wrote {target}")
     elif a.cmd == "refresh":
         cmd_refresh(a.keys, a.vintages)
+    elif a.cmd == "verify-sources":
+        sys.exit(cmd_verify_sources(a.sources))
 
 
 if __name__ == "__main__":

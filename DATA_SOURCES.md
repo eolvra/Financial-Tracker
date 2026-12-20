@@ -29,15 +29,63 @@ verified against the live API.
   * Catalog series IDs must be verified against the live API (first refresh). Any ID that
     FRED rejects is reported on the Data quality page with FRED's error message.
 
+## Connectors built, awaiting live verification (Phase 2)
+
+These connectors are written and unit-tested against the documented response formats, but
+have **not yet been verified against the live APIs** (the development container cannot reach
+them). They stay "planned" in the app's source list until `python -m app.cli verify-sources`
+succeeds on a machine that can.
+
+### BLS Public Data API v2 — U.S. Bureau of Labor Statistics
+* Docs: https://www.bls.gov/developers/ · key: https://data.bls.gov/registrationEngine/ (`BLS_API_KEY`, free).
+* With a key: 50 series and 20 years per query, 500 queries/day. Without: 25 series, 10 years, 25 queries/day.
+* The connector batches all BLS indicators of a refresh into as few queries as possible (first
+  load: 20-year chunks back to 1940; later refreshes: the last 20 years, which covers CPI's
+  five-year seasonal-factor revisions each February). Annual averages (M13) are skipped;
+  "-" values are kept as gaps; the preliminary footnote is recorded.
+* No vintage archive: revisions are tracked by the platform from the first load.
+* Indicators: CPI motor vehicle insurance (not on FRED), rent, owners' equivalent rent, food at
+  home/away, electricity, gasoline, new and used vehicles, services less energy, U-6,
+  production/nonsupervisory earnings, Employment Cost Index.
+
+### Treasury Fiscal Data API — Bureau of the Fiscal Service
+* Docs: https://fiscaldata.treasury.gov/api-documentation/ · no key.
+* Endpoints: `debt_to_penny` (daily total public debt), `avg_interest_rates` (average rate on
+  marketable debt), `auctions_query` (10-year note new-issue auctions: high yield, bid-to-cover).
+* "null" values are kept as gaps. Several values in one period are never averaged silently:
+  each spec states how to combine them, and the auction series refuse to load if a quarter
+  has more than one new-issue auction.
+
+### BEA API — U.S. Bureau of Economic Analysis
+* Docs/key: https://apps.bea.gov/api/signup/ (`BEA_API_KEY`, free, required).
+* NIPA table 1.1.1 (real GDP growth, direct) and 1.1.2 (contributions to growth: consumer
+  spending, investment, government, net exports). One request per table per refresh.
+* Every series states the expected line description; if BEA renumbers a table the load fails
+  with a clear message instead of loading the wrong line.
+
+### Census Economic Indicators (EITS) API — U.S. Census Bureau
+* Docs: https://api.census.gov/data/timeseries/eits.html · key: https://api.census.gov/data/key_signup.html
+  (`CENSUS_API_KEY`, free, **required for every request**).
+* New Residential Construction (`resconst`): units under construction, single-family starts.
+* Sampling-error rows (`error_data=yes`) are excluded; a spec that matches more than one row per
+  month is rejected.
+
+### FHFA House Price Index — Federal Housing Finance Agency
+* Docs: https://www.fhfa.gov/data/hpi/datasets · no key.
+* Reads the HPI master CSV (https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv) once per
+  refresh. Purchase-only, seasonally adjusted, monthly: United States and the nine Census
+  divisions. State and metro series are in the same file and will feed the housing drill-down
+  (Phase 3).
+* Covers only homes bought with Fannie Mae/Freddie Mac mortgages; labelled on every series.
+
 ## Planned free sources (connectors not built yet)
 
 | Source | Access | Will provide | Docs |
 |---|---|---|---|
-| BLS Public Data API v2 | Free key (500 queries/day) | CPI detail (education, insurance), regional CPI, CES/LAUS state & metro employment, wages | https://www.bls.gov/developers/ |
-| BEA API | Free key | NIPA detail, GDP by state, personal income by state/county, regional price parities (cost of living) | https://apps.bea.gov/api/signup/ |
-| U.S. Treasury Fiscal Data | No key | Debt to the penny (daily), auction results/issuance, average interest rates | https://fiscaldata.treasury.gov/api-documentation/ |
-| Census APIs | Free key | ACS housing costs and income by state/metro/county, new residential construction/sales, HVS vacancy | https://www.census.gov/data/developers.html |
-| FHFA HPI | Download, no key | State, metro (CBSA), county and ZIP house price indexes | https://www.fhfa.gov/data/hpi |
+| BLS (more series) | Free key | Regional CPI, CES/LAUS state & metro employment (connector built; series to add in Phase 3) | https://www.bls.gov/developers/ |
+| BEA (Regional) | Free key | GDP by state, personal income by state/county, regional price parities (cost of living) | https://apps.bea.gov/api/signup/ |
+| Census ACS | Free key | ACS housing costs and income by state/metro/county | https://www.census.gov/data/developers.html |
+| FHFA HPI (local) | Download, no key | State, metro (CBSA), county and ZIP house price indexes (connector built) | https://www.fhfa.gov/data/hpi |
 | HUD User | Free token | Fair Market Rents, income limits | https://www.huduser.gov/portal/dataset/fmr-api.html |
 | SEC EDGAR | No key (User-Agent required) | Company financials (XBRL "frames") as a base for valuation/earnings work | https://www.sec.gov/search-filings/edgar-application-programming-interfaces |
 | World Bank Indicators | No key | PPP conversion factors, GDP per capita PPP, CPI by country | https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 |

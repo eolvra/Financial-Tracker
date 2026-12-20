@@ -48,9 +48,21 @@ class FetchResult:
     metadata: SeriesMetadata
     observations: list[RawObservation] = field(default_factory=list)
     is_vintage_history: bool = False  # True when realtime windows come from the source (ALFRED)
+    # Set when the connector deliberately fetched only recent history (an incremental update).
+    # Stored dates before this are not "missing from the source"; they simply were not asked for.
+    window_start: dt.date | None = None
 
 
 class Connector(Protocol):
     source_code: str
 
-    def fetch(self, series_id: str, *, vintages: bool = False, with_publisher: bool = False) -> FetchResult: ...
+    def fetch(
+        self, series_id: str, *, vintages: bool = False, with_publisher: bool = False,
+        have_until: dt.date | None = None,
+    ) -> FetchResult:
+        """``have_until`` is the latest date already stored; a connector may use it to fetch
+        only recent history (and must then set ``FetchResult.window_start``)."""
+        ...
+
+    # Optional: ``prefetch(requests: list[tuple[str, dt.date | None]], vintages: bool)`` lets a
+    # connector batch many series into few requests (BLS takes 50 series per query).

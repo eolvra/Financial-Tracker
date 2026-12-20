@@ -12,6 +12,11 @@ function changeColor(v: number | null | undefined, better: string) {
 }
 
 export function sourceLine(card: { publisher: string | null; source: { organization: string; name: string; code: string }; series_id: string | null }) {
+  if (card.source.code !== "fred") {
+    // Direct from the publisher. Long query-style specs (Treasury, BEA, Census, FHFA) are shown on the detail page only.
+    const id = card.series_id && !/[?=/]/.test(card.series_id) ? ` · ${card.series_id}` : "";
+    return `${card.source.organization} (direct)${id}`;
+  }
   const via = card.source.name.split(" (")[0];
   return `${card.publisher ?? card.source.organization} via ${via} · ${card.series_id ?? ""}`;
 }

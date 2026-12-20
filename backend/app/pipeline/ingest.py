@@ -56,7 +56,8 @@ def _dedupe(rows: list[RawObservation], vintage: bool) -> list[RawObservation]:
 
 
 def store_latest(
-    session: Session, ind: Indicator, rows: list[RawObservation], run_id: int | None, today: dt.date
+    session: Session, ind: Indicator, rows: list[RawObservation], run_id: int | None, today: dt.date,
+    window_start: dt.date | None = None,
 ) -> dict[str, int]:
     counts = {"inserted": 0, "revised": 0, "unchanged": 0, "retained": 0}
     existing = {
@@ -96,7 +97,10 @@ def store_latest(
     session.flush()
     if new_rows:
         session.execute(insert(Observation), new_rows)
-    counts["retained"] = len(set(existing) - received)
+    not_received = set(existing) - received
+    if window_start is not None:  # incremental fetch: older dates were not requested
+        not_received = {d for d in not_received if d >= window_start}
+    counts["retained"] = len(not_received)
     return counts
 
 
@@ -181,7 +185,10 @@ def ingest_indicator(
     entry = RefreshLog(run_id=run.id, indicator_id=ind.id, status="failed")
     ind.last_retrieved_at = now
     try:
-        result: FetchResult = connector.fetch(ind.source_series_id, vintages=vintages, with_publisher=not ind.publisher)
+        result: FetchResult = connector.fetch(
+            ind.source_series_id, vintages=vintages, with_publisher=not ind.publisher,
+            have_until=ind.last_observation_date,
+        )
         rows = result.observations
         entry.rows_received = len(rows)
         if not rows:
@@ -191,7 +198,7 @@ def ingest_indicator(
         if result.is_vintage_history:
             counts = store_vintages(session, ind, deduped, run.id)
         else:
-            counts = store_latest(session, ind, deduped, run.id, now.date())
+            counts = store_latest(session, ind, deduped, run.id, now.date(), result.window_start)
         session.flush()
 
         m = result.metadata
@@ -278,6 +285,21 @@ def run_refresh(
     session.commit()
     indicators = select_indicators(session, keys, vintages)
     connectors: dict[str, Connector] = {}
+    # Let connectors that can batch (BLS: 50 series per query) fetch everything up front.
+    by_source: dict[str, list[Indicator]] = {}
+    for ind in indicators:
+        by_source.setdefault(ind.source.code, []).append(ind)
+    for code, inds in by_source.items():
+        try:
+            conn = factory(code)
+        except Exception:  # noqa: BLE001 - reported per indicator below
+            continue
+        connectors[code] = conn
+        if hasattr(conn, "prefetch"):
+            try:
+                conn.prefetch([(i.source_series_id, i.last_observation_date) for i in inds], vintages=vintages)
+            except Exception as exc:  # noqa: BLE001 - each indicator then fails (or retries) on its own
+                log.warning("Batch fetch for %s failed: %s", code, redact(str(exc)))
     for ind in indicators:
         code = ind.source.code
         run.indicators_attempted += 1

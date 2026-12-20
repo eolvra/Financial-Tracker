@@ -11,3 +11,13 @@
 - {code: IND, name: India, level: country, currency_code: INR}
 - {code: BRA, name: Brazil, level: country, currency_code: BRL}
 - {code: MEX, name: Mexico, level: country, currency_code: MXN}
+# U.S. Census divisions (FHFA regional house price indexes)
+- {code: DIV_NE, name: New England Division, level: census_division, currency_code: USD}
+- {code: DIV_MA, name: Middle Atlantic Division, level: census_division, currency_code: USD}
+- {code: DIV_ENC, name: East North Central Division, level: census_division, currency_code: USD}
+- {code: DIV_WNC, name: West North Central Division, level: census_division, currency_code: USD}
+- {code: DIV_SA, name: South Atlantic Division, level: census_division, currency_code: USD}
+- {code: DIV_ESC, name: East South Central Division, level: census_division, currency_code: USD}
+- {code: DIV_WSC, name: West South Central Division, level: census_division, currency_code: USD}
+- {code: DIV_MT, name: Mountain Division, level: census_division, currency_code: USD}
+- {code: DIV_PAC, name: Pacific Division, level: census_division, currency_code: USD}

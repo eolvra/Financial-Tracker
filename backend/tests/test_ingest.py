@@ -103,3 +103,27 @@ def test_api_keys_are_redacted():
     from app.logging_setup import redact
     s = "GET https://api.stlouisfed.org/fred/series?series_id=X&api_key=abc123def&file_type=json"
     assert "abc123def" not in redact(s) and "api_key=***" in redact(s)
+
+
+def test_incremental_window_is_not_flagged_as_retained_history_and_prefetch_is_called(db):
+    first = monthly("2023-01-01", [float(i) for i in range(20)])
+    run(db, {"UNRATE": first}, ["unemployment_rate"], NOW1)
+    recent = monthly("2024-06-01", [float(i) for i in range(17, 22)])
+    recent.window_start = dt.date(2024, 6, 1)
+
+    class Batching(FakeConnector):
+        prefetched = None
+
+        def prefetch(self, requests, vintages=False):
+            Batching.prefetched = requests
+
+    from app.pipeline.ingest import run_refresh
+
+    conn = Batching({"UNRATE": recent})
+    run_refresh(db, keys=["unemployment_rate"], connector_factory=lambda code: conn, now=NOW2)
+    assert Batching.prefetched == [("UNRATE", dt.date(2024, 8, 1))]
+    ind = db.scalar(select(Indicator).where(Indicator.key == "unemployment_rate"))
+    checks = {i.check for i in db.scalars(select(DataQualityIssue).where(
+        DataQualityIssue.indicator_id == ind.id, DataQualityIssue.resolved.is_(False)))}
+    assert "retained_history" not in checks
+    assert ind.last_observation_date == dt.date(2024, 10, 1)

@@ -25,7 +25,7 @@ dashboards:
         indicators: [fed_funds_effective, fed_target_upper, fed_target_lower, fed_funds_monthly, fed_total_assets, fed_treasury_holdings, fed_mbs_holdings, reserve_balances, fomc_announcements]
       - id: other
         title: Commodities, dollar, debt and financial conditions
-        indicators: [wti_oil, brent_oil, gold, dollar_broad, mortgage_30y, nfci, stl_fsi, federal_debt, federal_debt_gdp, treasury_issuance]
+        indicators: [wti_oil, brent_oil, gold, dollar_broad, mortgage_30y, nfci, stl_fsi, federal_debt, federal_debt_gdp, debt_to_penny, avg_rate_marketable_debt, ust_10y_auction_yield, ust_10y_auction_btc]
   - slug: currency
     title: Currency & Global Purchasing Power
     short_title: Currency
@@ -56,10 +56,13 @@ dashboards:
         title: Price changes by category
         widget: category_inflation
         indicators: [cpi_shelter, cpi_food, cpi_energy, cpi_transportation, cpi_medical, cpi_medical_services, cpi_education_communication, cpi_motor_insurance, cpi_recreation, cpi_apparel, cpi_other]
+      - id: detail
+        title: Detailed CPI items (direct from BLS)
+        indicators: [cpi_rent, cpi_oer, cpi_food_home, cpi_food_away, cpi_electricity, cpi_gasoline, cpi_new_vehicles, cpi_used_vehicles, cpi_services_ex_energy]
       - id: income
         title: Income and purchasing power
         widget: purchasing_power_calculator
-        indicators: [avg_hourly_earnings, real_weekly_earnings, median_household_income_real, median_household_income_nominal, pce_nominal, savings_rate, debt_service_ratio]
+        indicators: [avg_hourly_earnings, ahe_production_nonsupervisory, eci_total_comp, real_weekly_earnings, median_household_income_real, median_household_income_nominal, pce_nominal, savings_rate, debt_service_ratio]
   - slug: housing
     title: U.S. Housing Market
     short_title: Housing
@@ -67,10 +70,13 @@ dashboards:
     sections:
       - id: prices
         title: Home prices
-        indicators: [case_shiller_national, fhfa_hpi, median_price_houses_sold, median_price_new_houses, median_price_existing]
+        indicators: [case_shiller_national, fhfa_hpi, fhfa_po_usa, median_price_houses_sold, median_price_new_houses, median_price_existing]
+      - id: regional_prices
+        title: Home prices by region (FHFA, Census divisions)
+        indicators: [fhfa_po_ne, fhfa_po_ma, fhfa_po_enc, fhfa_po_wnc, fhfa_po_sa, fhfa_po_esc, fhfa_po_wsc, fhfa_po_mt, fhfa_po_pac]
       - id: supply
         title: Supply and construction
-        indicators: [housing_starts, building_permits, housing_completions, new_home_months_supply, homeowner_vacancy, rental_vacancy]
+        indicators: [housing_starts, housing_starts_single, building_permits, housing_completions, units_under_construction, new_home_months_supply, homeowner_vacancy, rental_vacancy]
       - id: demand
         title: Sales
         indicators: [new_home_sales, existing_home_sales]
@@ -92,9 +98,12 @@ dashboards:
       - id: growth
         title: Economic growth
         indicators: [real_gdp_growth, real_gdp, nominal_gdp, real_gdp_per_capita, real_pce, real_private_investment, real_government_spending, trade_balance]
+      - id: growth_drivers
+        title: What is driving growth (BEA)
+        indicators: [gdp_growth_bea, gdp_contrib_pce, gdp_contrib_investment, gdp_contrib_government, gdp_contrib_net_exports]
       - id: labor
         title: Employment
-        indicators: [unemployment_rate, nonfarm_payrolls, initial_claims, continuing_claims, participation_rate, employment_population, job_openings, quits_rate, avg_hourly_earnings]
+        indicators: [unemployment_rate, nonfarm_payrolls, initial_claims, continuing_claims, participation_rate, employment_population, job_openings, quits_rate, avg_hourly_earnings, u6_rate]
       - id: business
         title: Business and consumer conditions
         indicators: [ism_pmi, industrial_production, capacity_utilization, retail_sales, real_retail_sales, consumer_sentiment, business_confidence_oecd]

@@ -211,7 +211,7 @@ class FredConnector:
         srcs = self._get("release/sources", {"release_id": rel["id"]}).get("sources") or []
         return "; ".join(s["name"] for s in srcs if s.get("name")) or None, rel.get("name")
 
-    def fetch(self, series_id: str, *, vintages: bool = False, with_publisher: bool = False) -> FetchResult:
+    def fetch(self, series_id: str, *, vintages: bool = False, with_publisher: bool = False, have_until: dt.date | None = None) -> FetchResult:
         meta = self.series_metadata(series_id)
         if with_publisher:
             try:

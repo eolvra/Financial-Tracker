@@ -37,6 +37,17 @@ Copy-Item .env.example .env
 notepad .env        # paste your key after FRED_API_KEY=
 ```
 
+Optional free keys add more data (all go in `.env`):
+
+| Key | Unlocks | Get it |
+|---|---|---|
+| `BLS_API_KEY` | Detailed CPI items, ECI, U-6 (works without a key, but only 25 requests/day) | https://data.bls.gov/registrationEngine/ |
+| `BEA_API_KEY` | GDP growth drivers | https://apps.bea.gov/api/signup/ |
+| `CENSUS_API_KEY` | Construction pipeline | https://api.census.gov/data/key_signup.html |
+
+Treasury and FHFA data need no key. Without a key, those indicators show the missing-key
+message on the Data quality page; nothing else is affected.
+
 API keys live only in `.env`, which is git-ignored. Never commit it.
 
 ## 3. Run the application
@@ -70,6 +81,7 @@ docker compose exec backend python -m app.cli refresh                 # refresh 
 docker compose exec backend python -m app.cli refresh --keys cpi,ust_10y
 docker compose exec backend python -m app.cli refresh --vintages      # ALFRED vintage history
 docker compose exec backend python -m app.cli status                  # quality status table
+docker compose exec backend python -m app.cli verify-sources          # test BLS/Treasury/BEA/Census/FHFA without storing
 .\scripts\refresh.ps1 -Vintages                                       # same as above, PowerShell helper
 ```
 

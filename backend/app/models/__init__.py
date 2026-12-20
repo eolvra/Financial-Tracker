@@ -104,7 +104,7 @@ class Indicator(Base):
     key: Mapped[str] = mapped_column(String(100), unique=True)  # stable internal id
     name: Mapped[str] = mapped_column(String(300))
     source_id: Mapped[int] = mapped_column(ForeignKey("data_sources.id"))
-    source_series_id: Mapped[str | None] = mapped_column(String(100))
+    source_series_id: Mapped[str | None] = mapped_column(String(500))  # FRED/BLS ID or a spec (see connectors/spec.py)
     source_url: Mapped[str | None] = mapped_column(String(500))
     # Original publisher when the source is an aggregator (e.g. "U.S. Bureau of Labor
     # Statistics" for a FRED series), plus the release it belongs to.

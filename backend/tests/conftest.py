@@ -54,7 +54,7 @@ class FakeConnector:
         self.data = data
         self.calls: list[tuple[str, bool]] = []
 
-    def fetch(self, series_id: str, *, vintages: bool = False, with_publisher: bool = False) -> FetchResult:
+    def fetch(self, series_id: str, *, vintages: bool = False, with_publisher: bool = False, have_until=None) -> FetchResult:
         self.calls.append((series_id, vintages))
         v = self.data.get(series_id)
         if v is None:

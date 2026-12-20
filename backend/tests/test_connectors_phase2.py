@@ -165,3 +165,10 @@ def test_fhfa_selects_series_from_master_file_once():
     assert len(hits) == 1
     st = c.fetch("hpi_type=traditional&hpi_flavor=all-transactions&frequency=quarterly&level=State&place_id=CA&index=index_nsa")
     assert st.observations[0].date == dt.date(2026, 7, 1)
+
+
+def test_census_invalid_key_page_gives_clear_message():
+    page = '<html><head><title>Invalid Key</title></head><body>...</body></html>'
+    c = CensusConnector(api_key="bad", client=client(lambda r: httpx.Response(200, text=page)))
+    with pytest.raises(ConnectorNotConfigured, match="Invalid Key.*CENSUS_API_KEY"):
+        c.fetch("resconst?category_code=STARTS")

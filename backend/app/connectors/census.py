@@ -74,7 +74,14 @@ class CensusConnector:
         try:
             table = resp.json()
         except ValueError as exc:  # Census answers some errors with an HTML/text page and 200
-            raise ConnectorError(f"Census returned a non-JSON answer: {resp.text[:200]!r}") from exc
+            m = re.search(r"<title>(.*?)</title>", resp.text, re.S | re.I)
+            if m and "key" in m.group(1).lower():
+                raise ConnectorNotConfigured(
+                    f"Census says '{m.group(1).strip()}'. Check CENSUS_API_KEY in .env (new keys must be "
+                    "activated from the link in Census's email first)."
+                ) from exc
+            text = m.group(1).strip() if m else resp.text[:200]
+            raise ConnectorError(f"Census returned a non-JSON answer: {text!r}") from exc
         if not table or len(table) < 2:
             raise ConnectorError("Census returned no rows for this spec (check the predicates).")
         header = table[0]

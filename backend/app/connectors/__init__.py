@@ -8,6 +8,7 @@ from app.connectors.census_acs import CensusAcsConnector
 from app.connectors.fhfa import FhfaConnector
 from app.connectors.fred import FredConnector
 from app.connectors.treasury import TreasuryConnector
+from app.connectors.worldbank import WorldBankConnector
 
 CONNECTORS: dict[str, type] = {
     "fred": FredConnector,
@@ -17,6 +18,7 @@ CONNECTORS: dict[str, type] = {
     "census": CensusConnector,
     "census_acs": CensusAcsConnector,
     "fhfa": FhfaConnector,
+    "worldbank": WorldBankConnector,
 }
 
 

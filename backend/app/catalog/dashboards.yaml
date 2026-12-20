@@ -40,7 +40,8 @@ dashboards:
         indicators: [us_reer, dollar_broad]
       - id: ppp
         title: Purchasing power across countries
-        indicators: [ppp_gdp_per_capita, intl_inflation_wages]
+        widget: world_compare
+        indicators: [intl_inflation_wages]
   - slug: inflation
     title: Inflation & Cost of Living
     short_title: Inflation

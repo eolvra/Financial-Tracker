@@ -27,8 +27,9 @@ log = logging.getLogger(__name__)
 def ensure_geography(session: Session, place: Place, parent: str | None = None) -> None:
     row = session.scalar(select(Geography).where(Geography.code == place.code))
     if row is None:
+        usd = place.level != "country" or place.code == "US"  # U.S. places; other countries' currency unknown here
         row = Geography(code=place.code, name=place.name, level=place.level, parent_code=place.parent or parent,
-                        currency_code="USD")
+                        currency_code="USD" if usd else None)
         session.add(row)
     elif place.level != "country":
         row.name, row.level = place.name, place.level

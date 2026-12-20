@@ -734,24 +734,15 @@
   description: Trade-weighted value of the dollar adjusted for relative consumer prices (Bank for International Settlements).
   why_it_matters: Shows whether the dollar's purchasing power abroad has risen or fallen after inflation differences.
   limitations: Index level only - compare changes over time, not levels across countries.
-- key: ppp_gdp_per_capita
-  name: GDP per capita, PPP and PPP conversion factors (by country)
-  source: worldbank
-  category: purchasing_power
-  frequency: a
-  units: Current international $
-  units_short: Intl $
-  available: false
-  unavailable_reason: Planned - World Bank Indicators API (NY.GDP.PCAP.PP.CD, PA.NUS.PPP) in Phase 2/3. Annual data, revised with each ICP round.
 - key: intl_inflation_wages
-  name: Cross-country inflation, wages, cost of living and housing affordability
+  name: Cross-country wages and housing affordability
   source: oecd
   category: purchasing_power
   frequency: a
   units: Various
   units_short: ""
   available: false
-  unavailable_reason: Planned - OECD and IMF APIs. Definitions differ by country (e.g. CPI coverage, wage concepts); these will be shown only where comparable.
+  unavailable_reason: Planned - OECD average annual wages (PPP) and house-price-to-income ratios, available for OECD members only. Cross-country GDP per person, price levels, PPP rates and inflation for every country are in the comparison above (World Bank).
 
 # ---------------------------------------------------------------- inflation (dashboard 3)
 - key: cpi

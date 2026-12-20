@@ -28,7 +28,7 @@ export default function QualityPage() {
     <div className="flex flex-col gap-4">
       <PageHeader title="Data quality & refresh log" subtitle="Status of every indicator, every pipeline run, and every validation finding. Nothing is hidden: failures, gaps, outliers and revisions are listed here." />
       <div className="flex flex-wrap gap-2 items-center">
-        <Segmented options={[{ id: "national", label: "National indicators" }, { id: "local", label: "States & metros" }]} value={scope} onChange={(v) => { setScope(v as "national" | "local"); setFilter("all"); }} />
+        <Segmented options={[{ id: "national", label: "National indicators" }, { id: "local", label: "States, metros & countries" }]} value={scope} onChange={(v) => { setScope(v as "national" | "local"); setFilter("all"); }} />
         <span className="w-2" />
         {["all", "current", "delayed", "stale", "under_revision", "estimated", "not_loaded", "unavailable"].map((s) => (
           <button key={s} className="btn" aria-pressed={filter === s} onClick={() => setFilter(s)}>

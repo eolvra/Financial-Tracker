@@ -142,7 +142,7 @@ class PanelDef:
     metric: str
     name: str
     source: str
-    level: str  # us | state | metro | division (metropolitan divisions)
+    level: str  # us | state | metro | division (metropolitan divisions) | world (every country)
     spec: str
     frequency: str
     units: str
@@ -187,8 +187,8 @@ def validate_catalog() -> list[str]:
     for pnl in load_panels().values():
         if pnl.source not in sources:
             problems.append(f"panel {pnl.key}: unknown source {pnl.source}")
-        if pnl.level not in ("us", "state", "metro", "division"):
-            problems.append(f"panel {pnl.key}: level must be us, state, metro or division")
+        if pnl.level not in ("us", "state", "metro", "division", "world"):
+            problems.append(f"panel {pnl.key}: level must be us, state, metro, division or world")
         if pnl.frequency not in FREQUENCY_NAMES:
             problems.append(f"panel {pnl.key}: bad frequency {pnl.frequency}")
     dash = load_dashboards()
@@ -266,5 +266,14 @@ def sync_catalog(session: Session) -> dict[str, int]:
             row.quality_status = QualityStatus.not_loaded
             row.quality_notes = "Not yet loaded. Run a data refresh."
         counts["indicators"] += 1
+    # Catalog entries that were removed (e.g. a placeholder replaced by a widget) keep their
+    # rows and any stored history, but leave every dashboard.
+    keys = set(load_indicators())
+    for row in session.scalars(select(Indicator).where(Indicator.panel_key.is_(None))):
+        if row.key not in keys and (row.dashboards or row.catalog_available):
+            row.dashboards = []
+            row.catalog_available = False
+            row.unavailable_reason = "No longer in the catalog (replaced or retired); stored history kept."
+            row.quality_status = QualityStatus.unavailable
     session.flush()
     return counts

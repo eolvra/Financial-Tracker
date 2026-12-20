@@ -81,6 +81,13 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
   U.S., states, metro areas and metropolitan divisions (linked to their metro), 2005 onward. Survey estimates with margins of error; 2020 had no
   standard 1-year release, so that year is a gap. Sentinel values (negative codes) are stored as missing.
 
+### World Bank Indicators API (Phase 3, awaiting live verification)
+* Docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 · no key.
+* One download per indicator for all economies (`/v2/country/all/indicator/<code>`), aggregates excluded:
+  NY.GDP.PCAP.PP.CD (GDP per person, PPP), PA.NUS.PPPC.RF (price level ratio), PA.NUS.PRVT.PP (PPP factor,
+  private consumption), PA.NUS.FCRF (official exchange rate), FP.CPI.TOTL.ZG (CPI inflation). Annual.
+* PPP figures are benchmarked in ICP rounds (2017, 2021) and revised when a new round is published.
+
 ## Planned free sources (connectors not built yet)
 
 | Source | Access | Will provide | Docs |
@@ -91,7 +98,6 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
 | FHFA HPI (county/ZIP) | Download, no key | County and ZIP house price indexes (state and metro are integrated) | https://www.fhfa.gov/data/hpi |
 | HUD User | Free token | Fair Market Rents, income limits | https://www.huduser.gov/portal/dataset/fmr-api.html |
 | SEC EDGAR | No key (User-Agent required) | Company financials (XBRL "frames") as a base for valuation/earnings work | https://www.sec.gov/search-filings/edgar-application-programming-interfaces |
-| World Bank Indicators | No key | PPP conversion factors, GDP per capita PPP, CPI by country | https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 |
 | IMF data | No key | International Financial Statistics, commodity prices (incl. gold, monthly) | https://data.imf.org/ |
 | OECD Data Explorer | No key | Comparable wages, CPI, house prices, PPP for OECD members | https://data-explorer.oecd.org/ |
 | BIS | No key | Real/nominal effective exchange rates, property prices by country | https://data.bis.org/ |

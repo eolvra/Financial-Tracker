@@ -159,10 +159,11 @@ _Widget: `fx_compare`._
 
 ### Purchasing power across countries
 
+_Widget: `world_compare`._
+
 | Key | Indicator | Source / series | Units | Freq. | Notes |
 |---|---|---|---|---|---|
-| `ppp_gdp_per_capita` | GDP per capita, PPP and PPP conversion factors (by country) | — (planned: World Bank Indicators API) | Current international $ | Annual | **Unavailable.** Planned - World Bank Indicators API (NY.GDP.PCAP.PP.CD, PA.NUS.PPP) in Phase 2/3. Annual data, revised with each ICP round. |
-| `intl_inflation_wages` | Cross-country inflation, wages, cost of living and housing affordability | — (planned: OECD Data Explorer API) | Various | Annual | **Unavailable.** Planned - OECD and IMF APIs. Definitions differ by country (e.g. CPI coverage, wage concepts); these will be shown only where comparable. |
+| `intl_inflation_wages` | Cross-country wages and housing affordability | — (planned: OECD Data Explorer API) | Various | Annual | **Unavailable.** Planned - OECD average annual wages (PPP) and house-price-to-income ratios, available for OECD members only. Cross-country GDP per person, price levels, PPP rates and inflation for every country are in the comparison above (World Bank). |
 
 
 ## Dashboard: Inflation & Cost of Living
@@ -443,4 +444,4 @@ _Widget: `decision_tools`._
 | `ust_20y` | 20-Year Treasury Constant Maturity Yield | [DGS20](https://fred.stlouisfed.org/series/DGS20) | Percent | Daily |
 
 ---
-173 catalog entries; 161 available from integrated sources.
+172 catalog entries; 161 available from integrated sources.

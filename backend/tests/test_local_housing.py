@@ -108,7 +108,9 @@ def loaded(db):
 
     fhfa = FhfaConnector(client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=fhfa_csv()))))
     acs = CensusAcsConnector(api_key="k", client=httpx.Client(transport=httpx.MockTransport(acs_handler)))
-    run = run_panels(db, connector_factory=lambda code: {"fhfa": fhfa, "census_acs": acs}[code])
+    from app.catalog import load_panels
+    keys = [k for k, p in load_panels().items() if p.source in ("fhfa", "census_acs")]
+    run = run_panels(db, keys=keys, connector_factory=lambda code: {"fhfa": fhfa, "census_acs": acs}[code])
     return run
 
 

@@ -113,3 +113,62 @@ panels:
   - <<: *acs_income
     key: income_division
     level: division
+
+  # ------------------------------------------------------------ World Bank (every country)
+  # Annual. Countries use ISO 3166-1 alpha-3 codes (the United States is "US"). Regional
+  # and income-group aggregates are excluded. These feed the Currency dashboard.
+  - key: wb_gdp_pc_ppp
+    metric: gdp_pc_ppp
+    name: "GDP per Person, PPP (World Bank)"
+    source: worldbank
+    level: world
+    spec: "wdi?indicator=NY.GDP.PCAP.PP.CD"
+    frequency: a
+    units: "Current international dollars per person"
+    units_short: "Intl $"
+    description: "Gross domestic product per person, converted at purchasing power parity: an international dollar buys the same amount of goods and services in each country as a U.S. dollar buys in the United States."
+    limitations: "Measures output, not household income or wages. PPP rates come from International Comparison Program price surveys (latest benchmark rounds 2017 and 2021) and are extrapolated between rounds, so figures are revised when a new round is published. Current (not inflation-adjusted) international dollars."
+  - key: wb_price_level
+    metric: price_level
+    name: "Price Level vs the U.S. (World Bank)"
+    source: worldbank
+    level: world
+    spec: "wdi?indicator=PA.NUS.PPPC.RF"
+    frequency: a
+    units: "Ratio to U.S. prices (U.S. = 1)"
+    units_short: "Ratio"
+    description: "Price level ratio: the PPP conversion factor for GDP divided by the market exchange rate. 0.5 means goods and services cost about half as much as in the U.S. when you exchange dollars at the market rate; 1.2 means 20% more."
+    limitations: "Covers the whole economy (including government and investment goods), not only what households buy. Annual average; exchange rates move daily."
+  - key: wb_ppp_private
+    metric: ppp_private
+    name: "PPP Conversion Factor, Private Consumption (World Bank)"
+    source: worldbank
+    level: world
+    spec: "wdi?indicator=PA.NUS.PRVT.PP"
+    frequency: a
+    units: "Local currency units per international dollar"
+    units_short: "LCU/Intl $"
+    description: "How many units of local currency buy the same household consumption basket that one U.S. dollar buys in the United States."
+    limitations: "Average basket for households in each country, which differs from any one person's spending. Benchmarked in ICP rounds and extrapolated between them."
+  - key: wb_fx_avg
+    metric: fx_avg
+    name: "Official Exchange Rate, Annual Average (World Bank)"
+    source: worldbank
+    level: world
+    spec: "wdi?indicator=PA.NUS.FCRF"
+    frequency: a
+    units: "Local currency units per U.S. dollar (annual average)"
+    units_short: "LCU/USD"
+    description: "Annual average of the official exchange rate, as reported by national authorities to the IMF."
+    limitations: "Annual average; euro-area members show the euro rate. Where parallel markets exist the official rate may differ from what people actually pay."
+  - key: wb_inflation
+    metric: inflation
+    name: "Consumer Price Inflation, Annual % (World Bank)"
+    source: worldbank
+    level: world
+    spec: "wdi?indicator=FP.CPI.TOTL.ZG"
+    frequency: a
+    units: "Percent change over the year"
+    units_short: "%"
+    description: "Annual change in each country's consumer price index, as compiled by its statistics office (via the IMF)."
+    limitations: "Each country's CPI covers a different basket and population, so small differences between countries are not meaningful."

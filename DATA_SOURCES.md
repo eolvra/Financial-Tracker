@@ -29,7 +29,7 @@ verified against the live API.
   * Catalog series IDs must be verified against the live API (first refresh). Any ID that
     FRED rejects is reported on the Data quality page with FRED's error message.
 
-## Connectors built, awaiting live verification (Phase 2)
+## Phase 2 direct connectors (Treasury, BEA, Census, FHFA verified live 2026-12-19; BLS pending a valid key)
 
 These connectors are written and unit-tested against the documented response formats, but
 have **not yet been verified against the live APIs** (the development container cannot reach
@@ -66,7 +66,7 @@ succeeds on a machine that can.
 ### Census Economic Indicators (EITS) API — U.S. Census Bureau
 * Docs: https://api.census.gov/data/timeseries/eits.html · key: https://api.census.gov/data/key_signup.html
   (`CENSUS_API_KEY`, free, **required for every request**).
-* New Residential Construction (`resconst`): units under construction, single-family starts.
+* New Residential Construction (`resconst`): units under construction (verified live). Single-family starts come from FRED (HOUST1F) because the Census code tried returned no rows.
 * Sampling-error rows (`error_data=yes`) are excluded; a spec that matches more than one row per
   month is rejected.
 

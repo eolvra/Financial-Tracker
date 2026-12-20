@@ -41,7 +41,7 @@ class Http:
                 except httpx.HTTPError as exc:
                     last = f"{type(exc).__name__}: {exc}"
                 else:
-                    if resp.status_code == 200:
+                    if resp.status_code in (200, 204):  # 204 = valid query, no rows (Census)
                         return resp
                     if resp.status_code not in RETRY_STATUS:
                         detail = error_message(resp) if error_message else resp.text[:300]

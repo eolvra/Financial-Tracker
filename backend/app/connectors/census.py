@@ -71,6 +71,11 @@ class CensusConnector:
         params = {"get": "cell_value,time_slot_name", **p, "time": f"from {(window.year if window else EARLIEST)}"}
         params["key"] = self.api_key
         resp = self.http.request("GET", BASE + program, params=params)
+        if resp.status_code == 204:
+            raise ConnectorError(
+                f"Census has no rows for this spec (program '{program}', "
+                + ", ".join(f"{k}={v}" for k, v in p.items()) + "): a code is probably wrong."
+            )
         try:
             table = resp.json()
         except ValueError as exc:  # Census answers some errors with an HTML/text page and 200

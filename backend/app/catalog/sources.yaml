@@ -34,9 +34,9 @@
   homepage_url: https://www.bea.gov/
   api_docs_url: https://apps.bea.gov/api/signup/
   requires_api_key: true
-  integration_status: planned
+  integration_status: integrated
   notes: >-
-    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
+    Verified live 2026-12-19 (NIPA tables 1.1.1 and 1.1.2).
 - code: treasury
   name: Treasury Fiscal Data API
   organization: U.S. Department of the Treasury
@@ -45,16 +45,16 @@
   requires_api_key: false
   integration_status: integrated
   notes: >-
-    Verified live 2026-12-19 (debt to the penny, average interest rates).
+    Verified live 2026-12-19 (debt to the penny, average interest rates, 10-year auctions).
 - code: census
   name: Census Bureau APIs
   organization: U.S. Census Bureau
   homepage_url: https://www.census.gov/data/developers.html
   api_docs_url: https://www.census.gov/data/developers/guidance.html
   requires_api_key: true
-  integration_status: planned
+  integration_status: integrated
   notes: >-
-    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
+    Verified live 2026-12-19 (EITS resconst: units under construction).
 - code: fhfa
   name: FHFA House Price Index
   organization: Federal Housing Finance Agency

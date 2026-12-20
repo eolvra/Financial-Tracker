@@ -172,3 +172,9 @@ def test_census_invalid_key_page_gives_clear_message():
     c = CensusConnector(api_key="bad", client=client(lambda r: httpx.Response(200, text=page)))
     with pytest.raises(ConnectorNotConfigured, match="Invalid Key.*CENSUS_API_KEY"):
         c.fetch("resconst?category_code=STARTS")
+
+
+def test_census_204_means_no_rows_for_spec():
+    c = CensusConnector(api_key="k", client=client(lambda r: httpx.Response(204)))
+    with pytest.raises(ConnectorError, match="no rows"):
+        c.fetch("resconst?category_code=STARTS&data_type_code=NOPE")

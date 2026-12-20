@@ -89,4 +89,5 @@ a.link:hover { text-decoration: underline; }
 }
 table.data { width: 100%; font-size: 12px; }
 table.data th { text-align: left; color: var(--text-secondary); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.overflow-auto > table.data thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-1); }
 table.data td { padding: 4px 6px; border-bottom: 1px solid var(--grid); }

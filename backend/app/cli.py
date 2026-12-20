@@ -51,6 +51,21 @@ def cmd_refresh(keys: str | None, vintages: bool) -> None:
                 print(f"  FAILED {log.indicator.key}: {log.error}")
 
 
+def cmd_refresh_local(panels: str | None) -> None:
+    from app.pipeline.panels import run_panels
+
+    with session_scope() as s:
+        run = run_panels(s, keys=panels.split(",") if panels else None, trigger="cli")
+        print(f"Run {run.id} [local] {run.status}: {run.indicators_succeeded} place series loaded, {run.indicators_failed} failed")
+        if run.message:
+            print(run.message.rstrip())
+        failed = [l for l in run.logs if l.status != "success"]
+        for log in failed[:30]:
+            print(f"  FAILED {log.indicator.key}: {log.error}")
+        if len(failed) > 30:
+            print(f"  ... and {len(failed) - 30} more (see the Data quality page, Local tab)")
+
+
 def cmd_status() -> None:
     with session_scope() as s:
         rows = s.scalars(select(Indicator).order_by(Indicator.quality_status, Indicator.key)).all()
@@ -110,6 +125,8 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("refresh")
     r.add_argument("--keys", help="comma-separated indicator keys (default: all)")
     r.add_argument("--vintages", action="store_true", help="fetch ALFRED vintage history for vintage-tracked indicators")
+    rl = sub.add_parser("refresh-local", help="refresh state and metro housing series (geographic panels)")
+    rl.add_argument("--panels", help="comma-separated panel keys (default: all; see catalog/panels.yaml)")
     v = sub.add_parser("verify-sources", help="fetch (without storing) every indicator of the given sources")
     v.add_argument("--sources", help="comma-separated source codes (default: every source except fred)")
     a = p.parse_args(argv)
@@ -134,6 +151,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Wrote {target}")
     elif a.cmd == "refresh":
         cmd_refresh(a.keys, a.vintages)
+    elif a.cmd == "refresh-local":
+        cmd_refresh_local(a.panels)
     elif a.cmd == "verify-sources":
         sys.exit(cmd_verify_sources(a.sources))
 

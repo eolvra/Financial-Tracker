@@ -73,6 +73,7 @@ Migrations: Alembic (`backend/alembic/versions`). `python -m app.cli init` = mig
 `GET /analytics/summary/{key} · /analytics/cycles · /analytics/correlation`
 `GET /calculators/purchasing-power · /calculators/mortgage`
 `GET /quality/summary · /quality/runs · /quality/runs/{id} · /quality/issues`
+`GET /locations[?level&q] · /locations/rankings?metric&level · /locations/{code}`
 `GET|POST|DELETE /watchlists…` · `POST /admin/refresh` (token)
 
 ## Frontend structure (`frontend/`)
@@ -84,6 +85,7 @@ Next.js App Router, TypeScript, Tailwind CSS v4, Plotly (`plotly.js-dist-min`, l
 | `app/page.tsx` | Overview |
 | `app/[slug]/page.tsx` | The six dashboards, rendered by `components/DashboardView.tsx` from `dashboards.yaml` |
 | `app/indicators/[key]` | Indicator drill-down |
+| `app/local` | Local housing: compare states/metros, rankings |
 | `app/quality`, `app/watchlists`, `app/sources` | Tools |
 | `components/` | `Chart` (Plotly wrapper, themed), `TimeSeriesChart` (ranges, transforms, recession shading, CSV), `IndicatorCard`, `StatusBadge`, `Nav`, `ThemeProvider`, `widgets/*` (yield curve, Fed, FX, CPI categories, purchasing power, recession panel, decision tools) |
 | `lib/` | API hook, types, formatting |
@@ -107,6 +109,15 @@ redacted from errors). Sources without a single series ID use a query-string "sp
 catalog (`connectors/spec.py`). Two optional hooks: `prefetch()` lets a connector batch a whole
 refresh (BLS, 50 series per query), and `have_until` lets it fetch only recent history; it then
 sets `window_start` so older stored dates are not reported as missing from the source.
+
+### Geographic panels (Phase 3)
+Local data is defined in `catalog/panels.yaml`: one entry per measure and geographic level
+(e.g. FHFA HPI by state, ACS median rent by metro). A connector's `discover()` lists the places
+it has, and `pipeline/panels.py` creates one indicator per place (key `<panel>:<geo code>`, geo
+codes `US`, `US-<state>`, `MSA-<CBSA>`), then ingests each through the normal pipeline, so
+revisions, validation and statuses work exactly as for national series. Panels run in their own
+job (`cli refresh-local`, daily in the worker) under a Postgres advisory lock, and are kept out of
+the national refresh and the national data-quality counts.
 
 ## Deploying to the cloud later
 

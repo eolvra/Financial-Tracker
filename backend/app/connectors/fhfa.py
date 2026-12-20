@@ -15,9 +15,10 @@ import csv
 import datetime as dt
 import io
 
-from app.connectors.base import ConnectorError, FetchResult, RawObservation, SeriesMetadata
+from app.connectors.base import ConnectorError, FetchResult, Place, RawObservation, SeriesMetadata
 from app.connectors.http import Http
 from app.connectors.spec import parse_spec
+from app.geo import metro_code, state_code, state_name
 
 URL = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
 PUBLISHER = "Federal Housing Finance Agency"
@@ -72,3 +73,31 @@ class FhfaConnector:
             notes=f"Source: FHFA HPI master file (direct), {place}, {col}.",
         )
         return FetchResult(md, sorted(obs.values(), key=lambda r: r.date))
+
+    # ------------------------------------------------------------ geographic panels
+    def discover(self, spec: str, level: str) -> list[Place]:
+        """Every place the master file has for this spec (spec without place_id)."""
+        _, p = parse_spec(spec)
+        want = {k: p[k] for k in MATCH_COLS if k in p and k != "place_id"}
+        seen: dict[str, str] = {}
+        for r in self._master():
+            if all((r.get(k) or "").strip() == v for k, v in want.items()):
+                seen.setdefault(r["place_id"].strip(), (r.get("place_name") or "").strip())
+        out = []
+        for pid, pname in sorted(seen.items()):
+            if level == "us":
+                if pid != "USA":
+                    continue
+                code, name, lvl = "US", "United States", "country"
+            elif level == "state":
+                name = state_name(pid)
+                if not name:  # e.g. Puerto Rico is not in the state list
+                    continue
+                code, lvl = state_code(pid), "state"
+            else:
+                code, name = metro_code(pid), pname
+                lvl = "metro_division" if "(MSAD)" in pname else "metro"
+            out.append(Place(series_id=f"{spec}&place_id={pid}", code=code, name=name, level=lvl))
+        if not out:
+            raise ConnectorError(f"FHFA master file has no places for {want}")
+        return out

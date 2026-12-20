@@ -71,9 +71,15 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
 * Docs: https://www.fhfa.gov/data/hpi/datasets · no key.
 * Reads the HPI master CSV (https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv) once per
   refresh. Purchase-only, seasonally adjusted, monthly: United States and the nine Census
-  divisions. State and metro series are in the same file and will feed the housing drill-down
-  (Phase 3).
+  divisions. The same file feeds the Local housing page: purchase-only quarterly index (SA) for
+  every state, and the all-transactions quarterly index (NSA) for every metro area and metro division.
 * Covers only homes bought with Fannie Mae/Freddie Mac mortgages; labelled on every series.
+
+### Census ACS 1-year — U.S. Census Bureau (Phase 3, awaiting live verification)
+* Docs: https://www.census.gov/data/developers/data-sets/acs-1year.html · same free Census key.
+* Median home value (B25077), median gross rent (B25064), median household income (B19013) for the
+  U.S., states and metro areas, 2005 onward. Survey estimates with margins of error; 2020 had no
+  standard 1-year release, so that year is a gap. Sentinel values (negative codes) are stored as missing.
 
 ## Planned free sources (connectors not built yet)
 
@@ -81,8 +87,8 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
 |---|---|---|---|
 | BLS (more series) | Free key | Regional CPI, CES/LAUS state & metro employment (connector built; series to add in Phase 3) | https://www.bls.gov/developers/ |
 | BEA (Regional) | Free key | GDP by state, personal income by state/county, regional price parities (cost of living) | https://apps.bea.gov/api/signup/ |
-| Census ACS | Free key | ACS housing costs and income by state/metro/county | https://www.census.gov/data/developers.html |
-| FHFA HPI (local) | Download, no key | State, metro (CBSA), county and ZIP house price indexes (connector built) | https://www.fhfa.gov/data/hpi |
+| Census ACS (5-year) | Free key | County and smaller-area housing costs and income | https://www.census.gov/data/developers.html |
+| FHFA HPI (county/ZIP) | Download, no key | County and ZIP house price indexes (state and metro are integrated) | https://www.fhfa.gov/data/hpi |
 | HUD User | Free token | Fair Market Rents, income limits | https://www.huduser.gov/portal/dataset/fmr-api.html |
 | SEC EDGAR | No key (User-Agent required) | Company financials (XBRL "frames") as a base for valuation/earnings work | https://www.sec.gov/search-filings/edgar-application-programming-interfaces |
 | World Bank Indicators | No key | PPP conversion factors, GDP per capita PPP, CPI by country | https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 |

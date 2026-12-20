@@ -1,0 +1,106 @@
+# Geographic panels: one dataset, many places. Each panel expands into one indicator per
+# place (key "<panel key>:<geography code>", e.g. "hpi_state:US-CA") the first time it is
+# refreshed. They reuse the normal pipeline: revision tracking, validation and status.
+# Panels are refreshed by `python -m app.cli refresh-local` and daily by the worker; they
+# do not appear in the national dashboards or the national status counts.
+panels:
+  # ------------------------------------------------------------ FHFA house price indexes
+  - key: hpi_us_q
+    metric: hpi
+    name: "House Price Index (FHFA, purchase-only, SA)"
+    source: fhfa
+    level: us
+    spec: "hpi_type=traditional&hpi_flavor=purchase-only&frequency=quarterly&level=USA or Census Division&index=index_sa"
+    frequency: q
+    units: "Index 1991 Q1=100"
+    units_short: "Index"
+    description: "FHFA purchase-only house price index for the United States, quarterly, seasonally adjusted. The national comparison line for state indexes."
+    limitations: "Repeat sales of homes with Fannie Mae or Freddie Mac purchase mortgages only: excludes cash and jumbo-loan sales."
+  - key: hpi_state
+    metric: hpi
+    name: "House Price Index (FHFA, purchase-only, SA)"
+    source: fhfa
+    level: state
+    spec: "hpi_type=traditional&hpi_flavor=purchase-only&frequency=quarterly&level=State&index=index_sa"
+    frequency: q
+    units: "Index 1991 Q1=100"
+    units_short: "Index"
+    description: "FHFA purchase-only house price index by state, quarterly, seasonally adjusted."
+    limitations: "Repeat sales of homes with Fannie Mae or Freddie Mac purchase mortgages only: excludes cash and jumbo-loan sales, which matters most in expensive states."
+  - key: hpi_us_at
+    metric: hpi_at
+    name: "House Price Index (FHFA, all-transactions)"
+    source: fhfa
+    level: us
+    spec: "hpi_type=traditional&hpi_flavor=all-transactions&frequency=quarterly&level=USA or Census Division&index=index_nsa"
+    frequency: q
+    units: "Index 1980 Q1=100"
+    units_short: "Index"
+    description: "FHFA all-transactions house price index for the United States, quarterly, not seasonally adjusted. The national comparison line for metro indexes."
+    limitations: "Includes refinance appraisals as well as sales; not seasonally adjusted."
+  - key: hpi_metro
+    metric: hpi_at
+    name: "House Price Index (FHFA, all-transactions)"
+    source: fhfa
+    level: metro
+    spec: "hpi_type=traditional&hpi_flavor=all-transactions&frequency=quarterly&level=MSA&index=index_nsa"
+    frequency: q
+    units: "Index 1995 Q1=100"
+    units_short: "Index"
+    description: "FHFA all-transactions house price index by metro area (CBSA, or metropolitan division for the largest metros), quarterly, not seasonally adjusted."
+    limitations: "Includes refinance appraisals; not seasonally adjusted. FHFA publishes the 11 largest metros only by metropolitan division, so those have no whole-metro index. Index levels are not comparable across places; compare changes."
+  # ------------------------------------------------------------ Census ACS (1-year)
+  - &acs_value
+    key: home_value_us
+    metric: home_value
+    name: "Median Home Value (ACS)"
+    source: census_acs
+    level: us
+    spec: "acs1?var=B25077_001E"
+    frequency: a
+    units: "Dollars (nominal, survey year)"
+    units_short: "USD"
+    description: "Median value of owner-occupied homes as estimated by their owners (American Community Survey 1-year, table B25077)."
+    limitations: "Owner-reported values, not sale prices. Survey estimates have margins of error. The 2020 1-year ACS was not released (pandemic data quality), so 2020 is a gap. Nominal dollars."
+  - <<: *acs_value
+    key: home_value_state
+    level: state
+  - <<: *acs_value
+    key: home_value_metro
+    level: metro
+  - &acs_rent
+    key: rent_us
+    metric: rent
+    name: "Median Gross Rent (ACS)"
+    source: census_acs
+    level: us
+    spec: "acs1?var=B25064_001E"
+    frequency: a
+    units: "Dollars per Month (nominal, survey year)"
+    units_short: "USD"
+    description: "Median gross rent (contract rent plus utilities) paid by renter households (American Community Survey 1-year, table B25064)."
+    limitations: "Rent paid by all renters, including long-time tenants, so it moves more slowly than asking rents for new leases. 2020 is a gap (no standard 1-year release). Nominal dollars."
+  - <<: *acs_rent
+    key: rent_state
+    level: state
+  - <<: *acs_rent
+    key: rent_metro
+    level: metro
+  - &acs_income
+    key: income_us
+    metric: income
+    name: "Median Household Income (ACS)"
+    source: census_acs
+    level: us
+    spec: "acs1?var=B19013_001E"
+    frequency: a
+    units: "Dollars (nominal, survey year)"
+    units_short: "USD"
+    description: "Median household income in the past 12 months (American Community Survey 1-year, table B19013)."
+    limitations: "Survey estimate with a margin of error; income is reported in the survey year's dollars. 2020 is a gap (no standard 1-year release)."
+  - <<: *acs_income
+    key: income_state
+    level: state
+  - <<: *acs_income
+    key: income_metro
+    level: metro

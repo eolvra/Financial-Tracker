@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useApi } from "@/lib/api";
-import { ErrorBox, Loading, PageHeader, Panel } from "@/components/Common";
+import { ErrorBox, Loading, PageHeader, Panel, Segmented } from "@/components/Common";
 import StatusBadge from "@/components/StatusBadge";
 import type { Status } from "@/lib/types";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -13,7 +13,8 @@ interface RunDetail extends Run { logs: { indicator: string; status: string; rec
 interface Issue { id: number; indicator: string; check: string; severity: string; detail: string; observation_date: string | null }
 
 export default function QualityPage() {
-  const { data, error } = useApi<Summary>("/quality/summary");
+  const [scope, setScope] = useState<"national" | "local">("national");
+  const { data, error } = useApi<Summary>(`/quality/summary${scope === "local" ? "?local=true" : ""}`);
   const { data: runs } = useApi<Run[]>("/quality/runs?limit=15");
   const { data: issues } = useApi<Issue[]>("/quality/issues?limit=300");
   const [runId, setRunId] = useState<number | null>(null);
@@ -26,7 +27,9 @@ export default function QualityPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Data quality & refresh log" subtitle="Status of every indicator, every pipeline run, and every validation finding. Nothing is hidden: failures, gaps, outliers and revisions are listed here." />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 items-center">
+        <Segmented options={[{ id: "national", label: "National indicators" }, { id: "local", label: "States & metros" }]} value={scope} onChange={(v) => { setScope(v as "national" | "local"); setFilter("all"); }} />
+        <span className="w-2" />
         {["all", "current", "delayed", "stale", "under_revision", "estimated", "not_loaded", "unavailable"].map((s) => (
           <button key={s} className="btn" aria-pressed={filter === s} onClick={() => setFilter(s)}>
             {s.replace("_", " ")} {s === "all" ? data.indicators.length : data.status_counts[s] ?? 0}

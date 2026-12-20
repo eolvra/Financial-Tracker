@@ -39,7 +39,10 @@ export default function Nav() {
       </Link>
       {item("/", "Overview")}
       <div className="text-[10px] uppercase tracking-wider faint px-3 mt-3 mb-1">Dashboards</div>
-      {DASHBOARDS.map((d) => item(`/${d.slug}`, d.label, String(d.n)))}
+      {DASHBOARDS.map((d) => [
+        item(`/${d.slug}`, d.label, String(d.n)),
+        d.slug === "housing" ? item("/local", "Local housing (states, metros)", "↳") : null,
+      ])}
       <div className="text-[10px] uppercase tracking-wider faint px-3 mt-3 mb-1">Tools</div>
       {TOOLS.map((t) => item(t.href, t.label))}
       <div className="mt-auto px-3 flex items-center justify-between">

@@ -111,6 +111,9 @@ class Indicator(Base):
     publisher: Mapped[str | None] = mapped_column(String(300))
     release_name: Mapped[str | None] = mapped_column(String(300))
     geography_code: Mapped[str] = mapped_column(String(32), default="US")
+    # Set for indicators generated from a geographic panel (one per place, e.g.
+    # "hpi_state:US-CA"). NULL for catalog indicators. See catalog/panels.yaml.
+    panel_key: Mapped[str | None] = mapped_column(String(100), index=True)
 
     # Catalog placement
     dashboards: Mapped[list[str]] = mapped_column(JSONB, default=list)

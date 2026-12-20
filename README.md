@@ -82,6 +82,7 @@ docker compose exec backend python -m app.cli refresh --keys cpi,ust_10y
 docker compose exec backend python -m app.cli refresh --vintages      # ALFRED vintage history
 docker compose exec backend python -m app.cli status                  # quality status table
 docker compose exec backend python -m app.cli verify-sources          # test BLS/Treasury/BEA/Census/FHFA without storing
+docker compose exec backend python -m app.cli refresh-local           # load state/metro housing data (Local housing page)
 .\scripts\refresh.ps1 -Vintages                                       # same as above, PowerShell helper
 ```
 

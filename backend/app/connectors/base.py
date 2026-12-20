@@ -53,6 +53,15 @@ class FetchResult:
     window_start: dt.date | None = None
 
 
+@dataclass
+class Place:
+    """One place found in a geographic panel (see catalog/panels.yaml)."""
+    series_id: str  # what to pass to fetch() for this place
+    code: str  # platform geography code, e.g. US-CA, MSA-31080
+    name: str
+    level: str  # country | state | metro | metro_division
+
+
 class Connector(Protocol):
     source_code: str
 
@@ -64,5 +73,7 @@ class Connector(Protocol):
         only recent history (and must then set ``FetchResult.window_start``)."""
         ...
 
+    # Optional for panel sources: ``discover(spec, level) -> list[Place]``, and
+    # ``prefetch_panels(list[tuple[spec, level]])`` to batch the downloads.
     # Optional: ``prefetch(requests: list[tuple[str, dt.date | None]], vintages: bool)`` lets a
     # connector batch many series into few requests (BLS takes 50 series per query).

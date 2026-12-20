@@ -19,7 +19,7 @@ from app.pipeline.status import freq_code
 
 _cache: dict[tuple, pd.Series] = {}
 _lock = threading.Lock()
-_MAX_CACHE = 400
+_MAX_CACHE = 3000
 _summary_cache: dict[tuple, dict] = {}
 
 

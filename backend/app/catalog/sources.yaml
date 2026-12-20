@@ -55,6 +55,15 @@
   integration_status: integrated
   notes: >-
     Verified live 2026-12-19 (EITS resconst: units under construction).
+- code: census_acs
+  name: Census American Community Survey (ACS) API
+  organization: U.S. Census Bureau
+  homepage_url: https://www.census.gov/programs-surveys/acs
+  api_docs_url: https://www.census.gov/data/developers/data-sets/acs-1year.html
+  requires_api_key: true
+  integration_status: planned
+  notes: >-
+    1-year estimates by state and metro (home value, gross rent, household income). Uses CENSUS_API_KEY. Stays planned until verified live.
 - code: fhfa
   name: FHFA House Price Index
   organization: Federal Housing Finance Agency

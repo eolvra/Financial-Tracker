@@ -38,6 +38,13 @@ def refresh_vintages() -> None:
         run_refresh(s, vintages=True, trigger="scheduled")
 
 
+def refresh_local() -> None:
+    from app.pipeline.panels import run_panels
+
+    with session_scope() as s:
+        run_panels(s, trigger="scheduled")
+
+
 def recompute() -> None:
     with session_scope() as s:
         recompute_all_statuses(s)
@@ -63,11 +70,18 @@ def main() -> None:
         log.info("First start: running initial data load")
         refresh_latest()
         refresh_vintages()
-    elif not settings.fred_api_key:
+    with session_scope() as s:
+        no_local = s.scalar(select(func.count(RefreshRun.id)).where(RefreshRun.mode == "panels")) == 0
+    if no_local:
+        log.info("Loading state and metro housing data for the first time")
+        refresh_local()
+    if not settings.fred_api_key:
         log.warning("FRED_API_KEY is not set; scheduled refreshes will fail until it is configured")
     sched = BlockingScheduler(timezone=settings.scheduler_timezone)
     sched.add_job(refresh_latest, CronTrigger(hour=settings.refresh_hours, minute=0), id="latest", max_instances=1, coalesce=True)
     sched.add_job(refresh_vintages, CronTrigger(day_of_week=settings.vintage_sync_day, hour=3), id="vintages", max_instances=1, coalesce=True)
+    # State/metro series change at most monthly (FHFA) or yearly (ACS): once a day is plenty.
+    sched.add_job(refresh_local, CronTrigger(hour=int(settings.refresh_hours.split(",")[0]), minute=30), id="local", max_instances=1, coalesce=True)
     sched.add_job(recompute, CronTrigger(minute=15), id="status", max_instances=1, coalesce=True)
     log.info("Scheduler started: refresh at hours %s (%s)", settings.refresh_hours, settings.scheduler_timezone)
     sched.start()

@@ -136,6 +136,39 @@ def load_indicators() -> dict[str, IndicatorDef]:
     return out
 
 
+@dataclass(frozen=True)
+class PanelDef:
+    key: str
+    metric: str
+    name: str
+    source: str
+    level: str  # us | state | metro
+    spec: str
+    frequency: str
+    units: str
+    units_short: str = ""
+    description: str | None = None
+    limitations: str | None = None
+
+    def indicator_key(self, geo_code: str) -> str:
+        return f"{self.key}:{geo_code}"
+
+
+@lru_cache
+def load_panels() -> dict[str, PanelDef]:
+    raw = _load_yaml("panels.yaml")["panels"]
+    out = {}
+    known = set(PanelDef.__dataclass_fields__)
+    for item in raw:
+        unknown = set(item) - known
+        if unknown:
+            raise ValueError(f"Panel {item.get('key')}: unknown fields {sorted(unknown)}")
+        if item["key"] in out:
+            raise ValueError(f"Duplicate panel key {item['key']}")
+        out[item["key"]] = PanelDef(**item)
+    return out
+
+
 def validate_catalog() -> list[str]:
     """Return a list of problems (empty when the catalog is consistent)."""
     problems: list[str] = []
@@ -151,6 +184,13 @@ def validate_catalog() -> list[str]:
             problems.append(f"{d.key}: percentile_basis must be level or yoy")
         if d.frequency not in FREQUENCY_NAMES:
             problems.append(f"{d.key}: bad frequency {d.frequency}")
+    for pnl in load_panels().values():
+        if pnl.source not in sources:
+            problems.append(f"panel {pnl.key}: unknown source {pnl.source}")
+        if pnl.level not in ("us", "state", "metro"):
+            problems.append(f"panel {pnl.key}: level must be us, state or metro")
+        if pnl.frequency not in FREQUENCY_NAMES:
+            problems.append(f"panel {pnl.key}: bad frequency {pnl.frequency}")
     dash = load_dashboards()
     for db in dash["dashboards"]:
         for s in db["sections"]:

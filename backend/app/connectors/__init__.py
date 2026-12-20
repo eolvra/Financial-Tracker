@@ -4,6 +4,7 @@ from app.connectors.base import Connector, ConnectorError, ConnectorNotConfigure
 from app.connectors.bea import BeaConnector
 from app.connectors.bls import BlsConnector
 from app.connectors.census import CensusConnector
+from app.connectors.census_acs import CensusAcsConnector
 from app.connectors.fhfa import FhfaConnector
 from app.connectors.fred import FredConnector
 from app.connectors.treasury import TreasuryConnector
@@ -14,6 +15,7 @@ CONNECTORS: dict[str, type] = {
     "treasury": TreasuryConnector,
     "bea": BeaConnector,
     "census": CensusConnector,
+    "census_acs": CensusAcsConnector,
     "fhfa": FhfaConnector,
 }
 

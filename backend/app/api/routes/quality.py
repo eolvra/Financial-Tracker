@@ -19,12 +19,19 @@ def _run(r: RefreshRun) -> dict:
 
 
 @router.get("/summary")
-def summary(db: Session = Depends(get_db)):
-    counts = dict(db.execute(select(Indicator.quality_status, func.count()).group_by(Indicator.quality_status)).all())
-    last = db.scalar(select(RefreshRun).order_by(RefreshRun.id.desc()).limit(1))
-    rows = db.scalars(select(Indicator).order_by(Indicator.quality_status, Indicator.key)).all()
+def summary(local: bool = False, db: Session = Depends(get_db)):
+    """National indicators by default; ``local=true`` for the generated state/metro series."""
+    scope = Indicator.panel_key.is_not(None) if local else Indicator.panel_key.is_(None)
+    counts = dict(db.execute(select(Indicator.quality_status, func.count()).where(scope).group_by(Indicator.quality_status)).all())
+    mode = RefreshRun.mode == "panels" if local else RefreshRun.mode != "panels"
+    last = db.scalar(select(RefreshRun).where(mode).order_by(RefreshRun.id.desc()).limit(1))
+    rows = db.scalars(select(Indicator).where(scope).order_by(Indicator.quality_status, Indicator.key)).all()
+    local_counts = dict(db.execute(select(Indicator.quality_status, func.count())
+                                   .where(Indicator.panel_key.is_not(None)).group_by(Indicator.quality_status)).all())
     return {
+        "scope": "local" if local else "national",
         "status_counts": {k.value: v for k, v in counts.items()},
+        "local_status_counts": {k.value: v for k, v in local_counts.items()},
         "last_run": _run(last) if last else None,
         "indicators": [
             {"key": i.key, "name": i.name, "status": i.quality_status.value, "notes": i.quality_notes,

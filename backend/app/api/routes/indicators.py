@@ -19,9 +19,10 @@ router = APIRouter(tags=["indicators"])
 @router.get("/indicators")
 def list_indicators(
     dashboard: str | None = None, category: str | None = None, available: bool | None = None,
-    db: Session = Depends(get_db),
+    local: bool = False, db: Session = Depends(get_db),
 ):
     q = select(Indicator).options(joinedload(Indicator.source)).order_by(Indicator.key)
+    q = q.where(Indicator.panel_key.is_not(None) if local else Indicator.panel_key.is_(None))
     if category:
         q = q.where(Indicator.category == category)
     if available is not None:

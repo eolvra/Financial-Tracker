@@ -259,7 +259,10 @@ def ingest_indicator(
 
 
 def select_indicators(session: Session, keys: Iterable[str] | None, vintages: bool) -> list[Indicator]:
-    q = select(Indicator).where(Indicator.catalog_available.is_(True), Indicator.source_series_id.is_not(None))
+    q = select(Indicator).where(
+        Indicator.catalog_available.is_(True), Indicator.source_series_id.is_not(None),
+        Indicator.panel_key.is_(None),  # geographic panels refresh through pipeline/panels.py
+    )
     if keys:
         q = q.where(Indicator.key.in_(list(keys)))
     if vintages:

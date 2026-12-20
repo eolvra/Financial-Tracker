@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useApi } from "@/lib/api";
 import type { Dashboard } from "@/lib/types";
 import IndicatorCard from "./IndicatorCard";
@@ -18,6 +19,11 @@ export default function DashboardView({ slug }: { slug: string }) {
         right={<div className="text-[11px] faint text-right">{loaded} of {total} indicators have data<br />Click any card for history and analysis</div>} />
       <div className="flex flex-col gap-6">
         <Callouts items={data.callouts} rules={data.callout_rules} />
+        {slug === "housing" && (
+          <Link href="/local" className="block rounded-lg border px-4 py-3 text-[13px]" style={{ borderColor: "var(--border)", background: "var(--surface-1)" }}>
+            <b>Local housing:</b> home prices, rents and incomes for every state and metro area, compared with the U.S. <span className="link">Open →</span>
+          </Link>
+        )}
         {data.sections.map((s) => {
           const Widget = s.widget ? WIDGETS[s.widget] : null;
           return (

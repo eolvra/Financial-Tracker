@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-19 · Milestone: **Phase 2 — direct official-source connectors (verified live)**_
+_Last updated: 2026-12-20 · Milestone: **Phase 3 (part 1) — housing drill-down by state and metro (built, awaiting live verification)**_
 
 The platform is **not complete**. This milestone is the foundation the six dashboards will
 be built out on.
@@ -44,9 +44,17 @@ be built out on.
 - `python -m app.cli verify-sources` fetches every non-FRED indicator without storing and reports each one.
 - Migration 0002 widens the series-ID column for the longer specs.
 
+**Phase 3 part 1: housing drill-down by location** (built 2026-12-20; **not yet verified against the live sources**)
+- New "Local housing" page (`/local`): pick a state or metro area, compare up to 4 places side by side against the U.S., rankings by 1-year change.
+- FHFA HPI by state (purchase-only, quarterly, seasonally adjusted) and by metro area (all-transactions, quarterly, not seasonally adjusted), discovered from the master file.
+- New Census ACS 1-year connector: median home value, median gross rent, median household income for the U.S., every state and every metro area (2005 onward; 2020 has no standard 1-year release and is left as a gap, not filled).
+- Derived price-to-income and rent-to-income ratios, labelled as derived (computed by the platform from two official series).
+- Local series are stored as "panels" (one indicator per place) and refreshed by a separate daily job (`refresh-local`), so a slow download cannot delay the national refresh. Migration 0003.
+- Data-quality page has a National / States & metros toggle.
+
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 57 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 62 backend tests (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
@@ -64,12 +72,13 @@ be built out on.
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Phase 3: housing geographic drill-down (FHFA state/metro, Census ACS) and international purchasing power (World Bank/OECD/IMF).
-2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
+1. Verify the local housing data live on the owner's PC (`refresh-local`), then mark Census ACS integrated.
+2. Rest of Phase 3: county level, international purchasing power (World Bank/OECD/IMF).
+3. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
 - **Phase 2 (remaining):** gold via IMF; FOMC announcements timeline.
-- **Phase 3:** Housing geographic drill-down and location comparison (state → metro → county); currency dashboard PPP/GDP-per-capita/wages/cost-of-living via World Bank/OECD/IMF with comparability notes; household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
+- **Phase 3:** County-level housing (state and metro are built); currency dashboard PPP/GDP-per-capita/wages/cost-of-living via World Bank/OECD/IMF with comparability notes; household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
 - **Phase 4:** Scenario engine (rates +1%, home prices −10%, etc.), cross-indicator relationship views in the UI, inflation-adjusted series toggle (real home prices, real wages), monthly/annual aggregation toggle.
 - **Phase 5:** Rent vs buy, fixed vs ARM, refinancing break-even, emergency fund, savings vs inflation.
 - **Phase 6:** Performance (materialized summaries), export (Excel/PDF), frontend tests, authentication and HTTPS for remote access, cloud deployment guide.
@@ -80,7 +89,7 @@ be built out on.
 - ICE BofA spreads (e.g. high-yield OAS) carry only about 3 years of history on FRED, so their percentiles say "since records began in 2023".
 - S&P 500 and Dow history on FRED is ~10 years; ICE BofA corporate series may be restricted; existing home sales ~13 months.
 - No market-data source: Russell 2000, breadth, sectors, valuation and individual stock/ETF prices are unavailable (shown as such).
-- Housing data is national only; nothing is presented as local coverage.
+- Local housing covers states and metro areas only (no counties or ZIP codes yet). FHFA indexes cover only homes with Fannie Mae/Freddie Mac mortgages; ACS 1-year data covers areas of 65,000+ people and is published about 9 months after the survey year.
 - Recession claims rule (10%/20% above 52-week low) is a platform heuristic and is labelled as one.
 - Freshness thresholds are frequency-based; series with unusual release schedules (e.g. annual income) may need per-indicator tuning.
 - Dashboard API recomputes summaries on request (cached per indicator until the next update); fine for one user, to be optimised in Phase 6.

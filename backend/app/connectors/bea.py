@@ -55,7 +55,7 @@ class BeaConnector:
 
     def __init__(self, api_key: str | None = None, client=None):
         self.api_key = api_key if api_key is not None else get_settings().bea_api_key
-        self.http = Http("BEA", min_interval=0.7, client=client)
+        self.http = Http("BEA", min_interval=0.7, client=client, timeout=180)  # Year=ALL tables are slow to build
         self._tables: dict[tuple[str, str, str], dict] = {}
 
     def _table(self, dataset: str, table: str, freq: str) -> dict:

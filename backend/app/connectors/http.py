@@ -17,11 +17,11 @@ RETRY_STATUS = (429, 500, 502, 503, 504)
 
 class Http:
     def __init__(self, name: str, *, min_interval: float = 0.0, client: httpx.Client | None = None,
-                 headers: dict[str, str] | None = None):
+                 headers: dict[str, str] | None = None, timeout: float | None = None):
         s = get_settings()
         self.name = name
         self.min_interval = min_interval
-        self.timeout = s.http_timeout_seconds
+        self.timeout = max(timeout or 0, s.http_timeout_seconds)
         self.max_retries = s.http_max_retries
         self._client = client
         self.headers = {"User-Agent": "FIP-personal-dashboard/1.0", **(headers or {})}

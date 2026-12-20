@@ -28,7 +28,7 @@ class FhfaConnector:
     source_code = "fhfa"
 
     def __init__(self, client=None):
-        self.http = Http("FHFA", min_interval=0.5, client=client)
+        self.http = Http("FHFA", min_interval=0.5, client=client, timeout=120)  # large CSV
         self._rows: list[dict[str, str]] | None = None
 
     def _master(self) -> list[dict[str, str]]:

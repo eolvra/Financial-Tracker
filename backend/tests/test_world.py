@@ -25,7 +25,7 @@ COUNTRIES = [
 # Fixture values per (indicator, country): (first year, value function of year offset)
 VALUES = {
     "NY.GDP.PCAP.PP.CD": {"USA": 60000, "MEX": 20000, "JPN": 45000, "NZL": 50000, "WLD": 18000},
-    "PA.NUS.PPPC.RF": {"USA": 1.0, "MEX": 0.55, "JPN": 0.7, "WLD": 0.6},
+    "PA.NUS.PPP": {"USA": 1.0, "MEX": 11.0, "JPN": 87.5, "WLD": 1.0},
     "PA.NUS.PRVT.PP": {"USA": 1.0, "MEX": 10.0, "JPN": 100.0, "WLD": 1.0},
     "PA.NUS.FCRF": {"USA": 1.0, "MEX": 20.0, "JPN": 125.0, "WLD": 1.0},
     "FP.CPI.TOTL.ZG": {"USA": 3.0, "MEX": 4.5, "JPN": 1.0, "WLD": 5.0},
@@ -78,7 +78,7 @@ def test_worldbank_error_message_is_an_error():
 def loaded(db):
     from app.pipeline.panels import run_panels
 
-    keys = ["wb_gdp_pc_ppp", "wb_price_level", "wb_ppp_private", "wb_fx_avg", "wb_inflation"]
+    keys = ["wb_gdp_pc_ppp", "wb_ppp_gdp", "wb_ppp_private", "wb_fx_avg", "wb_inflation"]
     c = connector()
     return run_panels(db, keys=keys, connector_factory=lambda code: c)
 
@@ -100,6 +100,7 @@ def test_world_table_and_series(db, loaded):
     assert mex["latest"]["gdp_pc_ppp"] == {"value": 20000.0, "year": LAST_YEAR}
     assert mex["latest"]["consumer_price_level"]["value"] == pytest.approx(0.5)  # 10 / 20
     assert mex["dollar_100_buys"]["value"] == pytest.approx(200.0)
+    assert mex["latest"]["price_level"]["value"] == pytest.approx(0.55)  # 11 / 20, derived
     us = t["rows"][0]
     assert us["latest"]["consumer_price_level"]["value"] == pytest.approx(1.0)
     s = api.get("/api/v1/world/series?metric=gdp_pc_ppp&codes=MEX,JPN").json()
@@ -107,4 +108,14 @@ def test_world_table_and_series(db, loaded):
     assert s["series"][2]["points"][0] == ["2000-01-01", 20000.0]
     d = api.get("/api/v1/world/series?metric=consumer_price_level&codes=JPN").json()
     assert d["derived"] is True and d["series"][1]["points"][-1][1] == pytest.approx(0.8)
+    g = api.get("/api/v1/world/series?metric=price_level&codes=JPN").json()
+    assert g["derived"] is True and g["series"][1]["points"][-1][1] == pytest.approx(0.7)
     assert api.get("/api/v1/world/series?metric=bogus&codes=MEX").status_code == 422
+
+
+def test_one_retired_indicator_does_not_block_the_others():
+    c = connector()
+    c.prefetch_panels([("wdi?indicator=PA.NUS.PPPC.RF", "world"), ("wdi?indicator=FP.CPI.TOTL.ZG", "world")])
+    assert c.discover("wdi?indicator=FP.CPI.TOTL.ZG", "world")
+    with pytest.raises(ConnectorError, match="Invalid value"):
+        c.discover("wdi?indicator=PA.NUS.PPPC.RF", "world")

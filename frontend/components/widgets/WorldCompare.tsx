@@ -48,7 +48,7 @@ function HowTo({ metric }: { metric: Metric }) {
   );
   return (
     <HowToRead>
-      <p><b>The y-axis</b> is the World Bank&apos;s price level ratio: how expensive the whole economy is (including government and investment goods) at market exchange rates. <b>1.0 = U.S. prices</b>; 0.6 = 40% cheaper; 1.3 = 30% more expensive.</p>
+      <p><b>The y-axis</b> is the price level ratio (derived by the platform from the World Bank&apos;s PPP factor for GDP and the exchange rate): how expensive the whole economy is (including government and investment goods) at market exchange rates. <b>1.0 = U.S. prices</b>; 0.6 = 40% cheaper; 1.3 = 30% more expensive.</p>
       <p>For what households buy, use <b>Cost of living vs U.S.</b> instead; this broader measure is the one economists use to compare economies.</p>
     </HowToRead>
   );
@@ -122,7 +122,7 @@ export default function WorldCompare() {
   return (
     <div className="flex flex-col gap-3">
       <Panel title="Compare countries" right={<Segmented options={METRIC_OPTS} value={metric} onChange={(v) => setMetric(v as Metric)} />}
-        note={<>{ser?.description ?? (table.derived?.consumer_price_level)} {ser?.limitations} Source: World Bank, World Development Indicators (annual). Dotted line: United States.</>}>
+        note={<>{ser?.description ?? (metric === "price_level" ? table.derived?.price_level : table.derived?.consumer_price_level)} {ser?.limitations} Source: World Bank, World Development Indicators (annual). Dotted line: United States.</>}>
         <div className="flex flex-wrap gap-1 mb-2 items-center">
           {selected.map((c) => {
             const r = rows.find((x) => x.code === c);

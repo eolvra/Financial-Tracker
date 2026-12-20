@@ -104,8 +104,8 @@
   requires_api_key: false
   integration_status: planned
   notes: >-
-    Connector built (Phase 3): GDP per person at PPP, price level vs the U.S., PPP conversion factor for
-    household consumption, official exchange rate and CPI inflation for every country. Stays planned until verified live.
+    Connector built (Phase 3): GDP per person at PPP, PPP conversion factors for GDP and household
+    consumption, official exchange rate and CPI inflation for every country. Stays planned until verified live.
 - code: imf
   name: IMF Data API
   organization: International Monetary Fund

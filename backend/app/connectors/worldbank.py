@@ -46,6 +46,7 @@ class WorldBankConnector:
         self._economies: dict[str, str] | None = None  # ISO3 -> name (aggregates excluded)
         self._data: dict[str, dict[str, dict[int, float | None]]] = {}  # indicator -> ISO3 -> year -> value
         self._meta: dict[str, dict] = {}
+        self._errors: dict[str, ConnectorError] = {}  # indicator -> download error (reported by its panels)
 
     def _get_all(self, path: str, params: dict) -> tuple[dict, list]:
         rows: list = []
@@ -79,6 +80,8 @@ class WorldBankConnector:
         return self._economies
 
     def _indicator(self, code: str) -> dict[str, dict[int, float | None]]:
+        if code in self._errors:
+            raise self._errors[code]
         if code not in self._data:
             meta, rows = self._get_all(f"country/all/indicator/{code}",
                                        {"per_page": 20000, "date": f"{FIRST_YEAR}:{dt.date.today().year}"})
@@ -104,7 +107,11 @@ class WorldBankConnector:
     def prefetch_panels(self, requests: list[tuple[str, str]]) -> None:
         for spec, _level in requests:
             _, p = parse_spec(spec)
-            self._indicator(p["indicator"])
+            try:
+                self._indicator(p["indicator"])
+            except ConnectorError as exc:
+                # One retired or failing indicator must not block the others.
+                self._errors[p["indicator"]] = exc
 
     def discover(self, spec: str, level: str) -> list[Place]:
         _, p = parse_spec(spec)

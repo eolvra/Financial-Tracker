@@ -128,17 +128,17 @@ panels:
     units_short: "Intl $"
     description: "Gross domestic product per person, converted at purchasing power parity: an international dollar buys the same amount of goods and services in each country as a U.S. dollar buys in the United States."
     limitations: "Measures output, not household income or wages. PPP rates come from International Comparison Program price surveys (latest benchmark rounds 2017 and 2021) and are extrapolated between rounds, so figures are revised when a new round is published. Current (not inflation-adjusted) international dollars."
-  - key: wb_price_level
-    metric: price_level
-    name: "Price Level vs the U.S. (World Bank)"
+  - key: wb_ppp_gdp
+    metric: ppp_gdp
+    name: "PPP Conversion Factor, GDP (World Bank)"
     source: worldbank
     level: world
-    spec: "wdi?indicator=PA.NUS.PPPC.RF"
+    spec: "wdi?indicator=PA.NUS.PPP"
     frequency: a
-    units: "Ratio to U.S. prices (U.S. = 1)"
-    units_short: "Ratio"
-    description: "Price level ratio: the PPP conversion factor for GDP divided by the market exchange rate. 0.5 means goods and services cost about half as much as in the U.S. when you exchange dollars at the market rate; 1.2 means 20% more."
-    limitations: "Covers the whole economy (including government and investment goods), not only what households buy. Annual average; exchange rates move daily."
+    units: "Local currency units per international dollar"
+    units_short: "LCU/Intl $"
+    description: "How many units of local currency buy what one U.S. dollar buys in the United States, across everything the economy produces (households, government and investment)."
+    limitations: "Benchmarked in ICP rounds (2017, 2021) and extrapolated between them. The World Bank retired its published price level ratio (PA.NUS.PPPC.RF); the platform derives it from this factor and the exchange rate."
   - key: wb_ppp_private
     metric: ppp_private
     name: "PPP Conversion Factor, Private Consumption (World Bank)"

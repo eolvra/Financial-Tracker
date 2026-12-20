@@ -84,7 +84,8 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
 ### World Bank Indicators API (Phase 3, awaiting live verification)
 * Docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 · no key.
 * One download per indicator for all economies (`/v2/country/all/indicator/<code>`), aggregates excluded:
-  NY.GDP.PCAP.PP.CD (GDP per person, PPP), PA.NUS.PPPC.RF (price level ratio), PA.NUS.PRVT.PP (PPP factor,
+  NY.GDP.PCAP.PP.CD (GDP per person, PPP), PA.NUS.PPP (PPP factor, GDP; the published price level ratio
+  PA.NUS.PPPC.RF was retired, so the platform derives it as PA.NUS.PPP / PA.NUS.FCRF), PA.NUS.PRVT.PP (PPP factor,
   private consumption), PA.NUS.FCRF (official exchange rate), FP.CPI.TOTL.ZG (CPI inflation). Annual.
 * PPP figures are benchmarked in ICP rounds (2017, 2021) and revised when a new round is published.
 

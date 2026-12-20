@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useApi } from "@/lib/api";
 import Chart, { SERIES, cssVar } from "../Chart";
 import { Panel, Segmented } from "../Common";
+import HowToRead from "../HowToRead";
 import StatusBadge from "../StatusBadge";
 import type { Card } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
@@ -51,6 +52,10 @@ export default function FxCompare({ cards }: { cards: Card[] }) {
           ))}
         </div>
         {traces.some((t) => t.x.length) ? <Chart data={traces} height={300} yTitle="Index, start = 100" /> : <div className="text-sm muted h-[300px] flex items-center justify-center">Exchange-rate data not loaded yet.</div>}
+        <HowToRead>
+          <p>Each line tracks <b>how many units of that currency one U.S. dollar buys</b>, set to 100 at the start of the range. <b>Above 100</b>: the dollar buys more of that currency than at the start (the dollar strengthened); <b>below 100</b>: it buys less (the dollar weakened).</p>
+          <p>Example: a line at 120 means a dollar buys 20% more of that currency than at the start, so that country&apos;s goods got cheaper for Americans, before any difference in inflation. Pick up to {MAX} countries with the buttons.</p>
+        </HowToRead>
       </Panel>
       <Panel title="Change since start of range" note="Positive = the dollar buys more of that currency (currency depreciated against USD).">
         <table className="data">

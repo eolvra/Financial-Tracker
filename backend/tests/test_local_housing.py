@@ -49,10 +49,15 @@ def acs_handler(req: httpx.Request):
                                          ["Texas", *vals(1200), "48"], ["Puerto Rico", *vals(500), "72"]])
     geo = "metropolitan statistical area/micropolitan statistical area"
     if fr == "metropolitan division:*":
-        assert req.url.params["in"] == f"{geo}:*"
-        return httpx.Response(200, json=[["NAME", *vars_, geo, "metropolitan division"],
-                                         ["New York-Jersey City-White Plains, NY-NJ Metro Division; New York-Newark-Jersey City, NY-NJ Metro Area",
-                                          *vals(2500), "35620", "35614"]])
+        hdr = ["NAME", *vars_, geo, "metropolitan division"]
+        if req.url.params["in"] == f"{geo}:*":
+            if year >= 2015:  # like the live API: recent years refuse a wildcard parent
+                return httpx.Response(400, text="error: wildcard not allowed for '" + geo + "' in geography hierarchy")
+            return httpx.Response(200, json=[hdr, ["Old Division, NY Metro Division; New York, NY Metro Area", *vals(2000), "35620", "35644"]])
+        if req.url.params["in"] != f"{geo}:35620":
+            return httpx.Response(204)
+        return httpx.Response(200, json=[hdr, ["New York-Jersey City-White Plains, NY-NJ Metro Division; New York-Newark-Jersey City, NY-NJ Metro Area",
+                                               *vals(2500), "35620", "35614"]])
     return httpx.Response(200, json=[["NAME", *vars_, geo],
                                      ["Austin-Round Rock-San Marcos, TX Metro Area", *vals(1500), "12420"],
                                      ["New York-Newark-Jersey City, NY-NJ Metro Area", *vals(2400), "35620"],
@@ -65,7 +70,7 @@ def test_fhfa_discover_maps_states_and_metros():
     states = c.discover("hpi_type=traditional&hpi_flavor=purchase-only&frequency=quarterly&level=State&index=index_sa", "state")
     assert [p.code for p in states] == ["US-CA", "US-TX"]  # Puerto Rico is not a state
     metros = c.discover("hpi_type=traditional&hpi_flavor=all-transactions&frequency=quarterly&level=MSA&index=index_nsa", "metro")
-    assert {(p.code, p.level) for p in metros} == {("MSA-12420", "metro"), ("MSA-35614", "metro_division")}
+    assert {(p.code, p.level, p.parent) for p in metros} == {("MSA-12420", "metro", None), ("MSA-35614", "metro_division", "MSA-35620")}
     r = c.fetch(states[0].series_id)
     assert r.observations[-1].value == 300 + 2 * ((THIS_YEAR - 1 - 2000) * 4 + 4)
 
@@ -142,7 +147,8 @@ def test_acs_divisions_link_to_their_metro_and_fail_on_their_own():
     c.prefetch_panels([("acs1?var=B25077_001E", "division")])
     [d] = c.discover("acs1?var=B25077_001E", "division")
     assert (d.code, d.level, d.parent, d.name) == ("MSA-35614", "metro_division", "MSA-35620", "New York-Jersey City-White Plains, NY-NJ")
-    assert c.fetch(d.series_id).observations
+    obs = c.fetch(d.series_id).observations
+    assert min(o.date.year for o in obs) == 2015  # recent years came from the per-metro queries
 
     def broken(req):
         if req.url.params["for"].startswith("metropolitan division"):
@@ -168,3 +174,15 @@ def test_metro_divisions_in_location_api(db, loaded):
     d = api.get("/api/v1/locations/MSA-35614").json()
     assert d["parent"]["code"] == "MSA-35620" and {"hpi_at", "home_value", "income"} <= set(d["metrics"])
     assert "(MSAD)" not in d["name"]
+
+
+def test_places_the_source_drops_are_hidden_not_deleted(db, loaded):
+    from app.pipeline.panels import run_panels
+
+    csv = "\n".join(l for l in fhfa_csv().splitlines() if "Austin" not in l) + "\n"
+    fhfa = FhfaConnector(client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=csv))))
+    run_panels(db, keys=["hpi_metro"], connector_factory=lambda code: fhfa)
+    gone = db.scalar(select(Indicator).where(Indicator.key == "hpi_metro:MSA-12420"))
+    assert gone.catalog_available is False and gone.last_observation_date  # history kept
+    austin = api.get("/api/v1/locations/MSA-12420").json()
+    assert "hpi_at" not in austin["metrics"] and "home_value" in austin["metrics"]

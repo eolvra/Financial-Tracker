@@ -18,7 +18,7 @@ import io
 from app.connectors.base import ConnectorError, FetchResult, Place, RawObservation, SeriesMetadata
 from app.connectors.http import Http
 from app.connectors.spec import parse_spec
-from app.geo import metro_code, state_code, state_name
+from app.geo import division_parent, metro_code, state_code, state_name
 
 URL = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
 PUBLISHER = "Federal Housing Finance Agency"
@@ -97,7 +97,8 @@ class FhfaConnector:
             else:
                 lvl = "metro_division" if "(MSAD)" in pname else "metro"
                 code, name = metro_code(pid), pname.replace("(MSAD)", "").strip()
-            out.append(Place(series_id=f"{spec}&place_id={pid}", code=code, name=name, level=lvl))
+            out.append(Place(series_id=f"{spec}&place_id={pid}", code=code, name=name, level=lvl,
+                             parent=division_parent(pid) if lvl == "metro_division" else None))
         if not out:
             raise ConnectorError(f"FHFA master file has no places for {want}")
         return out

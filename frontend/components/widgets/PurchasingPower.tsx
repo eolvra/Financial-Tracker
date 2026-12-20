@@ -49,6 +49,7 @@ export default function PurchasingPower() {
       </Panel>
       <Panel title="Wages vs prices" note="Average hourly earnings (nominal) and CPI-U, both rebased to 100 at the start of the range. When the wage line is above the price line, pay has outpaced prices since that date. Composition effects (e.g. 2020 job losses concentrated in low-wage jobs) can distort the average.">
         <TimeSeriesChart keys={["avg_hourly_earnings", "cpi"]} defaultTransform="index_100" defaultRange="max" allowTransforms={false} height={250}
+          howTo={<>Average pay per hour and consumer prices, both starting at 100. When the wage line is <b>above</b> the price line, pay has grown faster than prices since the start, so the average worker can buy more; below means they can buy less.</>}
           labels={{ avg_hourly_earnings: "Average hourly earnings (nominal)", cpi: "Consumer prices (CPI-U)" }} />
       </Panel>
     </div>

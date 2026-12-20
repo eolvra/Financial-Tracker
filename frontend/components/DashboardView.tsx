@@ -6,6 +6,7 @@ import IndicatorCard from "./IndicatorCard";
 import { ErrorBox, Loading, PageHeader } from "./Common";
 import { WIDGETS } from "./widgets";
 import Callouts from "./Callouts";
+import { CardGuide } from "./HowToRead";
 
 export default function DashboardView({ slug }: { slug: string }) {
   const { data, error, loading } = useApi<Dashboard>(`/dashboards/${slug}`);
@@ -19,6 +20,7 @@ export default function DashboardView({ slug }: { slug: string }) {
         right={<div className="text-[11px] faint text-right">{loaded} of {total} indicators have data<br />Click any card for history and analysis</div>} />
       <div className="flex flex-col gap-6">
         <Callouts items={data.callouts} rules={data.callout_rules} />
+        <CardGuide />
         {slug === "housing" && (
           <Link href="/local" className="block rounded-lg border px-4 py-3 text-[13px]" style={{ borderColor: "var(--border)", background: "var(--surface-1)" }}>
             <b>Local housing:</b> home prices, rents and incomes for every state and metro area, compared with the U.S. <span className="link">Open →</span>

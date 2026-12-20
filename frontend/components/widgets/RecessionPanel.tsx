@@ -46,7 +46,8 @@ export default function RecessionPanel() {
       </Panel>
       <div className="lg:col-span-2">
         <Panel title="Unemployment and the real-time Sahm rule">
-          <TimeSeriesChart keys={["sahm_rule_realtime"]} defaultRange="max" allowTransforms={false} height={220} labels={{ sahm_rule_realtime: "Sahm rule (pp); 0.50 = trigger level" }} />
+          <TimeSeriesChart keys={["sahm_rule_realtime"]} defaultRange="max" allowTransforms={false} height={220} labels={{ sahm_rule_realtime: "Sahm rule (pp); 0.50 = trigger level" }}
+            howTo={<>How far the 3-month average unemployment rate has risen above its lowest point of the past 12 months, in percentage points. Readings of <b>0.50 or more</b> have marked the early months of every U.S. recession since 1970; it describes the job market now and is not a forecast.</>} />
         </Panel>
       </div>
     </div>

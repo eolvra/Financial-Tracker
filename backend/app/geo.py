@@ -38,3 +38,42 @@ def metro_code(cbsa: str) -> str:
 def state_name(postal: str) -> str | None:
     f = POSTAL_TO_FIPS.get(postal.upper())
     return STATES[f][1] if f else None
+
+
+# Metropolitan division -> metropolitan statistical area (CBSA) it belongs to, under the
+# July 2023 OMB delineations (OMB Bulletin 23-01), which FHFA's HPI uses. Reference
+# geography, not data: it only links a division's own series to its metro in the UI.
+# https://www.census.gov/geographies/reference-files/time-series/demo/metro-micro/delineation-files.html
+DIVISION_PARENT_2023: dict[str, str] = {
+    # Atlanta-Sandy Springs-Roswell, GA
+    "12054": "12060", "31924": "12060",
+    # Boston-Cambridge-Newton, MA-NH
+    "14454": "14460", "15764": "14460", "40484": "14460",
+    # Chicago-Naperville-Elgin, IL-IN
+    "16984": "16980", "20994": "16980", "29404": "16980", "29414": "16980",
+    # Dallas-Fort Worth-Arlington, TX
+    "19124": "19100", "23104": "19100",
+    # Detroit-Warren-Dearborn, MI
+    "19804": "19820", "47664": "19820",
+    # Los Angeles-Long Beach-Anaheim, CA
+    "11244": "31080", "31084": "31080",
+    # Miami-Fort Lauderdale-West Palm Beach, FL
+    "22744": "33100", "33124": "33100", "48424": "33100",
+    # New York-Newark-Jersey City, NY-NJ
+    "29484": "35620", "35004": "35620", "35084": "35620", "35614": "35620",
+    # Philadelphia-Camden-Wilmington, PA-NJ-DE-MD
+    "15804": "37980", "33874": "37980", "37964": "37980", "48864": "37980",
+    # San Francisco-Oakland-Fremont, CA
+    "36084": "41860", "41884": "41860", "42034": "41860",
+    # Seattle-Tacoma-Bellevue, WA
+    "21794": "42660", "42644": "42660", "45104": "42660",
+    # Tampa-St. Petersburg-Clearwater, FL
+    "41304": "45300", "45294": "45300",
+    # Washington-Arlington-Alexandria, DC-VA-MD-WV
+    "11694": "47900", "23224": "47900", "47764": "47900",
+}
+
+
+def division_parent(division: str) -> str | None:
+    p = DIVISION_PARENT_2023.get(division)
+    return metro_code(p) if p else None

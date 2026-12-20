@@ -117,6 +117,14 @@ def _run_panels(session: Session, *, keys, trigger: str, factory, now: dt.dateti
             run.message = ((run.message or "") + f"{panel.key}: {msg}\n")[:4000]
             session.commit()
             continue
+        # Places the source no longer publishes (e.g. metro divisions that were redrawn) keep
+        # their stored history but are hidden from the location pages.
+        found = {p.code for p in places}
+        for old in session.scalars(select(Indicator).where(Indicator.panel_key == panel.key, Indicator.catalog_available.is_(True))):
+            if old.geography_code not in found:
+                old.catalog_available = False
+                old.quality_notes = "No longer published by the source for this place (e.g. boundaries redrawn); history kept."
+        session.commit()
         for place in places:
             ensure_geography(session, place, parent="US" if place.level != "country" else None)
             ind = ensure_indicator(session, panel, place, source)

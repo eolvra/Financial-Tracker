@@ -23,7 +23,7 @@ import logging
 from app.config import get_settings
 from app.connectors.base import ConnectorError, ConnectorNotConfigured, FetchResult, Place, RawObservation, SeriesMetadata
 from app.connectors.spec import parse_spec
-from app.geo import STATES, metro_code, state_code
+from app.geo import DIVISION_PARENT_2023, STATES, division_parent, metro_code, state_code
 
 log = logging.getLogger(__name__)
 
@@ -74,21 +74,16 @@ class CensusAcsConnector:
             params = {"get": ",".join(["NAME", *sorted(variables)]), "for": FOR[level], "key": self.api_key}
             if level in IN:
                 params["in"] = IN[level]
-            try:
-                resp = self.http.request("GET", URL.format(year=year), params=params)
-            except ConnectorError as exc:
-                if "HTTP 404" not in str(exc) and "HTTP 400" not in str(exc):
-                    raise  # network trouble is an error, never a silently missing year
-                resp = None  # that year is not published (2020) or not released yet
-            table = None
-            if resp is not None and resp.status_code == 200:
-                try:
-                    table = resp.json()
-                except ValueError:
-                    if "invalid key" in resp.text.lower():
-                        raise ConnectorNotConfigured(
-                            "Census rejected CENSUS_API_KEY (Invalid Key). Check the key in .env."
-                        ) from None
+            table = self._get(year, params)
+            if table is None and level == "division":
+                # Recent years reject a wildcard metro ("wildcard not allowed ... in geography
+                # hierarchy"): ask metro by metro for the metros that have divisions.
+                table = []
+                for cbsa in sorted(set(DIVISION_PARENT_2023.values())):
+                    part = self._get(year, {**params, "in": f"{METRO}:{cbsa}"})
+                    if part:
+                        table = table or [part[0]]
+                        table.extend(part[1:])
             if not table:
                 missing.append(year)  # not released (2020, or the current year before September)
                 continue
@@ -98,6 +93,23 @@ class CensusAcsConnector:
         self.missing_years[level] = missing
         if not any(k[0] == level for k in self._tables):
             raise ConnectorError(f"Census ACS returned no data for level '{level}' in any year {FIRST_YEAR}-")
+
+    def _get(self, year: int, params: dict) -> list | None:
+        """One ACS query; None when the Census says that year/geography does not exist (400/404)."""
+        try:
+            resp = self.http.request("GET", URL.format(year=year), params=params)
+        except ConnectorError as exc:
+            if "HTTP 404" not in str(exc) and "HTTP 400" not in str(exc):
+                raise  # network trouble is an error, never a silently missing year
+            return None  # not published (2020), not released yet, or geography not offered
+        if resp.status_code != 200:
+            return None
+        try:
+            return resp.json() or None
+        except ValueError:
+            if "invalid key" in resp.text.lower():
+                raise ConnectorNotConfigured("Census rejected CENSUS_API_KEY (Invalid Key). Check the key in .env.") from None
+            return None
 
     def prefetch_panels(self, requests: list[tuple[str, str]]) -> None:
         for spec, level in requests:
@@ -138,7 +150,8 @@ class CensusAcsConnector:
                 cbsa = row.get(METRO)
                 name = name.split(";")[0].strip().removesuffix(" Metro Division").removesuffix(" Metropolitan Division")
                 places.append(Place(series_id=f"{spec}&geo={DIVISION}:{gid}", code=metro_code(gid), name=name,
-                                    level="metro_division", parent=metro_code(cbsa) if cbsa else None))
+                                    level="metro_division",
+                                    parent=division_parent(gid) or (metro_code(cbsa) if cbsa else None)))
                 continue
             else:
                 if not name.endswith("Metro Area"):

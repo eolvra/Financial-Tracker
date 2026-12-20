@@ -6,6 +6,7 @@ import { API, useApi } from "@/lib/api";
 import type { IndicatorMeta, Period, Point } from "@/lib/types";
 import { fmtDateTime } from "@/lib/format";
 import { sourceLine } from "./IndicatorCard";
+import { TimeSeriesGuide } from "./HowToRead";
 
 export const RANGES = [
   { id: "1y", label: "1Y", years: 1 },
@@ -55,11 +56,13 @@ interface Props {
   showMeta?: boolean;
   asOf?: string | null;
   labels?: Record<string, string>;
+  /** Chart-specific explanation, shown first in the "How to read" guide. */
+  howTo?: React.ReactNode;
 }
 
 interface MultiResp { transform: string; transform_label: string; series: { indicator: IndicatorMeta; points: Point[]; value_type: string }[] }
 
-export default function TimeSeriesChart({ keys, defaultRange = "10y", defaultTransform = "level", allowTransforms = true, height = 320, title, showMeta = true, asOf = null, labels }: Props) {
+export default function TimeSeriesChart({ keys, defaultRange = "10y", defaultTransform = "level", allowTransforms = true, height = 320, title, showMeta = true, asOf = null, labels, howTo }: Props) {
   const [range, setRange] = useState<RangeId>(defaultRange);
   const [transform, setTransform] = useState<string>(defaultTransform);
   const start = startFor(range);
@@ -135,6 +138,7 @@ export default function TimeSeriesChart({ keys, defaultRange = "10y", defaultTra
           </div>
         </div>
       )}
+      <TimeSeriesGuide transform={transform} units={transform === "level" ? firstMeta?.units ?? "" : ""} multi={keys.length > 1} range={range} extra={howTo} />
     </div>
   );
 }

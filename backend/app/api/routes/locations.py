@@ -106,7 +106,8 @@ def list_locations(level: str | None = Query(None, pattern="^(state|metro)$"), q
     rows = db.execute(
         select(Geography.code, Geography.name, Geography.level, Indicator.panel_key, Geography.parent_code)
         .join(Indicator, Indicator.geography_code == Geography.code)
-        .where(Indicator.panel_key.is_not(None), Indicator.last_observation_date.is_not(None))
+        .where(Indicator.panel_key.is_not(None), Indicator.last_observation_date.is_not(None),
+               Indicator.catalog_available.is_(True))
     ).all()
     panels = load_panels()
     out: dict[str, dict] = {}
@@ -144,7 +145,7 @@ def rankings(metric: str = Query("hpi", pattern="^(hpi|hpi_at|home_value|rent|in
     if not panel:
         raise HTTPException(404, f"No {metric} data at {level} level")
     t0 = time.monotonic()
-    inds = {i.id: i for i in db.scalars(select(Indicator).where(Indicator.panel_key == panel))}
+    inds = {i.id: i for i in db.scalars(select(Indicator).where(Indicator.panel_key == panel, Indicator.catalog_available.is_(True)))}
     if not inds:
         return {"metric": metric, "level": level, "panel": panel, "rows": [], "note": "Not loaded yet. Run refresh-local."}
     obs = db.execute(
@@ -189,7 +190,7 @@ def location(code: str, db: Session = Depends(get_db)):
     if g is None or code == "US":
         raise HTTPException(404, f"Unknown location '{code}'")
     inds = {i.panel_key: i for i in db.scalars(
-        select(Indicator).options(joinedload(Indicator.source)).where(Indicator.geography_code == code, Indicator.panel_key.is_not(None)))}
+        select(Indicator).options(joinedload(Indicator.source)).where(Indicator.geography_code == code, Indicator.panel_key.is_not(None), Indicator.catalog_available.is_(True)))}
     panels = load_panels()
     metrics: dict[str, Any] = {}
     series: dict[str, pd.Series] = {}
@@ -226,7 +227,11 @@ def location(code: str, db: Session = Depends(get_db)):
         pg = db.scalar(select(Geography).where(Geography.code == g.parent_code))
         parent = {"code": pg.code, "name": pg.name} if pg else None
     divisions = [{"code": d.code, "name": d.name} for d in db.scalars(
-        select(Geography).where(Geography.parent_code == g.code, Geography.level == "metro_division").order_by(Geography.name))]
+        select(Geography).where(
+            Geography.parent_code == g.code, Geography.level == "metro_division",
+            Geography.code.in_(select(Indicator.geography_code).where(Indicator.catalog_available.is_(True),
+                                                                       Indicator.panel_key.is_not(None))),
+        ).order_by(Geography.name))]
     return {"code": g.code, "name": g.name, "level": g.level, "metrics": metrics, "derived": derived,
             "parent": parent, "divisions": divisions,
             "notes": [

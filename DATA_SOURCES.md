@@ -75,7 +75,7 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
   every state, and the all-transactions quarterly index (NSA) for every metro area and metro division.
 * Covers only homes bought with Fannie Mae/Freddie Mac mortgages; labelled on every series.
 
-### Census ACS 1-year — U.S. Census Bureau (Phase 3, awaiting live verification)
+### Census ACS 1-year — U.S. Census Bureau (Phase 3, verified live 2026-12-20)
 * Docs: https://www.census.gov/data/developers/data-sets/acs-1year.html · same free Census key.
 * Median home value (B25077), median gross rent (B25064), median household income (B19013) for the
   U.S., states and metro areas, 2005 onward. Survey estimates with margins of error; 2020 had no

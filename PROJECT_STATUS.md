@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-20 · Milestone: **Phase 3 (part 1) — housing drill-down by state and metro (built, awaiting live verification)**_
+_Last updated: 2026-12-20 · Milestone: **Phase 3 (part 1) — housing drill-down by state and metro (verified live)**_
 
 The platform is **not complete**. This milestone is the foundation the six dashboards will
 be built out on.
@@ -44,7 +44,7 @@ be built out on.
 - `python -m app.cli verify-sources` fetches every non-FRED indicator without storing and reports each one.
 - Migration 0002 widens the series-ID column for the longer specs.
 
-**Phase 3 part 1: housing drill-down by location** (built 2026-12-20; **not yet verified against the live sources**)
+**Phase 3 part 1: housing drill-down by location** (built and verified live on the owner's PC, 2026-12-20: 1,798 place series loaded, 0 failed — FHFA 51 states and 410 metro areas/divisions; ACS 51 states and 393 metro areas for each measure)
 - New "Local housing" page (`/local`): pick a state or metro area, compare up to 4 places side by side against the U.S., rankings by 1-year change.
 - FHFA HPI by state (purchase-only, quarterly, seasonally adjusted) and by metro area (all-transactions, quarterly, not seasonally adjusted), discovered from the master file.
 - New Census ACS 1-year connector: median home value, median gross rent, median household income for the U.S., every state and every metro area (2005 onward; 2020 has no standard 1-year release and is left as a gap, not filled).
@@ -72,9 +72,8 @@ be built out on.
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Verify the local housing data live on the owner's PC (`refresh-local`), then mark Census ACS integrated.
-2. Rest of Phase 3: county level, international purchasing power (World Bank/OECD/IMF).
-3. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
+1. Rest of Phase 3: county level, international purchasing power (World Bank/OECD/IMF).
+2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
 - **Phase 2 (remaining):** gold via IMF; FOMC announcements timeline.

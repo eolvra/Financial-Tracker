@@ -46,14 +46,16 @@ be built out on.
 
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 53 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 55 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
 | Item | Status |
 |---|---|
-| Backend unit + API tests | **Pass** (53/53) on PostgreSQL 16 |
-| **BLS, Treasury, BEA, Census, FHFA against the live APIs** | **Not verified yet.** Run `verify-sources` on the owner's PC. BEA and Census need free keys. |
+| Backend unit + API tests | **Pass** (55/55) on PostgreSQL 16 |
+| **FHFA (live)** | **Working** on the owner's PC (2026-12-19): all 10 HPI series, 1991 to Sep 2026. |
+| **Treasury Fiscal Data (live)** | **Working** for debt to the penny and average interest rates. 10-year auction series failed (two new-issue auctions in some 1980s-90s quarters); fixed to keep the last auction of the quarter, re-check pending. |
+| **BLS, BEA, Census (live)** | **Not verified yet:** the first run failed on API keys (BLS invalid, BEA not activated, Census invalid), not on the connectors. |
 | Frontend type check and production build | **Pass** |
 | UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
 | **FRED integration against the live API** | **Working** on the owner's Windows PC (2026-12-19): live values loaded (e.g. CPI Nov 2026, effective fed funds, mortgage rates). First live refresh: 127 of 128 FRED series loaded; the one rejection (CPI motor vehicle insurance, CUSR0000SETE, "series does not exist") is now marked unavailable and moves to the BLS connector in Phase 2. |

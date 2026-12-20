@@ -127,3 +127,9 @@ def test_incremental_window_is_not_flagged_as_retained_history_and_prefetch_is_c
         DataQualityIssue.indicator_id == ind.id, DataQualityIssue.resolved.is_(False)))}
     assert "retained_history" not in checks
     assert ind.last_observation_date == dt.date(2024, 10, 1)
+
+
+def test_bls_style_key_echo_is_redacted():
+    from app.logging_setup import redact
+    s = "BLS REQUEST_NOT_PROCESSED: The key:0123456789abcdef0123 provided by the User is invalid."
+    assert "0123456789abcdef" not in redact(s)

@@ -4,7 +4,8 @@ import re
 from app.config import get_settings
 
 # API keys travel in query strings (FRED: api_key=..., BLS: registrationkey=...). Never log them.
-_SECRET_RE = re.compile(r"((?:api_key|registrationkey|UserID|key)=)[^&\s\"']+", re.IGNORECASE)
+# BLS also echoes a rejected key in its error text as "The key:XXXX provided ...".
+_SECRET_RE = re.compile(r"((?:api_key|registrationkey|UserID|key)=|\bkey:\s*)[^&\s\"']+", re.IGNORECASE)
 
 
 def redact(text: str) -> str:

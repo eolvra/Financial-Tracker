@@ -18,7 +18,7 @@ import datetime as dt
 import logging
 
 from app.config import get_settings
-from app.connectors.base import ConnectorError, FetchResult, RawObservation, SeriesMetadata
+from app.connectors.base import ConnectorError, ConnectorNotConfigured, FetchResult, RawObservation, SeriesMetadata
 from app.connectors.http import Http
 
 log = logging.getLogger(__name__)
@@ -75,6 +75,11 @@ class BlsConnector:
         status = data.get("status")
         msgs = [m for m in data.get("message") or [] if m]
         if status != "REQUEST_SUCCEEDED":
+            if any("key" in m.lower() and "invalid" in m.lower() for m in msgs):
+                raise ConnectorNotConfigured(
+                    "BLS rejected BLS_API_KEY as invalid. New keys must be activated from the link in BLS's "
+                    "email; or leave BLS_API_KEY empty to use BLS without a key (25 requests a day)."
+                )
             raise ConnectorError(f"BLS {status}: {'; '.join(msgs) or 'no message'}")
         for m in msgs:  # e.g. "No Data Available for Series X Year: 1950" - informational
             log.debug("BLS: %s", m)

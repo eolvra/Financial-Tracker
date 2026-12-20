@@ -81,7 +81,7 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
   U.S., states, metro areas and metropolitan divisions (linked to their metro), 2005 onward. Survey estimates with margins of error; 2020 had no
   standard 1-year release, so that year is a gap. Sentinel values (negative codes) are stored as missing.
 
-### World Bank Indicators API (Phase 3, awaiting live verification)
+### World Bank Indicators API (Phase 3, verified live 2026-12-20)
 * Docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 · no key.
 * One download per indicator for all economies (`/v2/country/all/indicator/<code>`), aggregates excluded:
   NY.GDP.PCAP.PP.CD (GDP per person, PPP), PA.NUS.PPP (PPP factor, GDP; the published price level ratio

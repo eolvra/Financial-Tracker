@@ -102,10 +102,10 @@
   homepage_url: https://data.worldbank.org/
   api_docs_url: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
   requires_api_key: false
-  integration_status: planned
+  integration_status: integrated
   notes: >-
     Connector built (Phase 3): GDP per person at PPP, PPP conversion factors for GDP and household
-    consumption, official exchange rate and CPI inflation for every country. Stays planned until verified live.
+    consumption, official exchange rate and CPI inflation for every country. Verified live 2026-12-20 (1,023 country series, 0 failed).
 - code: imf
   name: IMF Data API
   organization: International Monetary Fund

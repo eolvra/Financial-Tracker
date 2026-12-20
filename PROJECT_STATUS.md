@@ -54,7 +54,7 @@ be built out on.
 - Added 2026-12-20 after the first live check: FHFA publishes the 11 largest metros (Atlanta, New York, Dallas …) only by metropolitan division, which split them into two unlinked list entries. Census ACS metropolitan divisions are now loaded and linked to their metro, divisions are listed under their metro, and a metro without its own index points to its divisions. A "How to read the home price chart" section explains the rebased y-axis with an example from the current selection. On the live API, recent ACS years refuse a wildcard metro for divisions, so divisions are fetched metro by metro (verified with a manual query, 2026-12-20); each FHFA division is linked to its metro using the 2023 OMB delineations; places a source no longer publishes are hidden, with their history kept. Awaiting a final live refresh.
 - "How to read this chart" guides (added 2026-12-20, on request): a collapsible guide under every chart (indicator history, yield curve, curve spreads, CPI categories, headline vs core, FX, policy rate, Fed balance sheet, wages vs prices, Sahm rule, local home prices) and one for the indicator cards on every dashboard. The time-series guide changes with the selected view (level, YoY %, rebased …).
 
-**Phase 3 part 2: international purchasing power** (built 2026-12-20; **awaiting live verification**)
+**Phase 3 part 2: international purchasing power** (built and verified live on the owner's PC, 2026-12-20: 1,023 country series, 0 failed; about 200 economies per indicator)
 - New World Bank Indicators connector (no key): GDP per person at PPP, PPP conversion factors for GDP and for household consumption, official exchange rate and CPI inflation for every economy (regional and income-group aggregates excluded), annual, loaded as panels by `refresh-local`.
 - Currency dashboard, "Purchasing power across countries": chart comparing up to 8 countries with the U.S. as a dotted reference line, and a sortable, searchable table of every country (alphabetical by default; no country featured). Derived and labelled: whole-economy price level and consumer cost of living vs the U.S. (PPP factor for private consumption / exchange rate, same year) and "what $100 buys". Comparability notes and how-to-read guides for each view.
 - The "GDP per capita, PPP" placeholder card is replaced by this comparison; the remaining placeholder now covers OECD wages and housing affordability only. Catalog entries removed from the catalog now leave all dashboards on sync (history kept).
@@ -79,9 +79,8 @@ be built out on.
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Verify the World Bank data live (`refresh-local`), then mark it integrated.
-2. Rest of Phase 3: OECD wages and housing affordability; county-level housing.
-3. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
+1. Rest of Phase 3: OECD wages and housing affordability; county-level housing.
+2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
 - **Phase 2 (remaining):** gold via IMF; FOMC announcements timeline.

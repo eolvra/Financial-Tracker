@@ -29,12 +29,9 @@ verified against the live API.
   * Catalog series IDs must be verified against the live API (first refresh). Any ID that
     FRED rejects is reported on the Data quality page with FRED's error message.
 
-## Phase 2 direct connectors (Treasury, BEA, Census, FHFA verified live 2026-12-19; BLS pending a valid key)
+## Phase 2 direct connectors (all verified live 2026-12-19)
 
-These connectors are written and unit-tested against the documented response formats, but
-have **not yet been verified against the live APIs** (the development container cannot reach
-them). They stay "planned" in the app's source list until `python -m app.cli verify-sources`
-succeeds on a machine that can.
+All five were verified against the live APIs with `python -m app.cli verify-sources` on the owner's PC.
 
 ### BLS Public Data API v2 — U.S. Bureau of Labor Statistics
 * Docs: https://www.bls.gov/developers/ · key: https://data.bls.gov/registrationEngine/ (`BLS_API_KEY`, free).

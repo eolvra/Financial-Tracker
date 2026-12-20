@@ -25,9 +25,9 @@
   homepage_url: https://www.bls.gov/
   api_docs_url: https://www.bls.gov/developers/
   requires_api_key: false  # strongly recommended: 500 vs 25 queries/day
-  integration_status: planned
+  integration_status: integrated
   notes: >-
-    Connector built (Phase 2); stays planned until verified against the live API with `python -m app.cli verify-sources`.
+    Verified live 2026-12-19 (13 series: CPI detail incl. motor vehicle insurance, U-6, earnings, ECI). v2 API with a free key: 500 queries/day, 20 years per request.
 - code: bea
   name: Bureau of Economic Analysis API
   organization: U.S. Bureau of Economic Analysis

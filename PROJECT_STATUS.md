@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-19 · Milestone: **Phase 2 — direct official-source connectors (built, awaiting live verification)**_
+_Last updated: 2026-12-19 · Milestone: **Phase 2 — direct official-source connectors (verified live)**_
 
 The platform is **not complete**. This milestone is the foundation the six dashboards will
 be built out on.
@@ -37,7 +37,7 @@ be built out on.
 - Rule-based only (`backend/app/analytics/callouts.py`): readings beyond the 95th/5th percentile of 20 years, highest/lowest in 5+ years, 3-month moves ≥2.5× typical, rates/spreads changing sign, stale or failed data. At most 2 per category in the ranked lists so one area cannot crowd out the rest. Each links to the indicator.
 - Trending series (price indexes, dollar amounts, payrolls, GDP levels …) are now ranked by their **12-month change** rather than their level, which was always near the 99th percentile and therefore misleading. Configurable per indicator with `percentile_basis` in the catalog.
 
-**Phase 2 connectors** (built 2026-12-19, **not yet verified against the live APIs**)
+**Phase 2 connectors** (built and verified live on the owner's PC, 2026-12-19)
 - BLS (batched, incremental), Treasury Fiscal Data, BEA (NIPA, line-description guard), Census EITS, FHFA HPI master file. Shared HTTP helper with retries and key redaction.
 - 33 new catalog indicators (173 in total): CPI motor vehicle insurance (moved from FRED, which does not carry it) and 9 detailed CPI items, U-6, production-worker earnings, Employment Cost Index; Treasury debt to the penny, average rate on marketable debt, 10-year auction yield and bid-to-cover (replacing the "Treasury auctions" placeholder); BEA real GDP growth and contributions to growth; Census units under construction and single-family starts; FHFA purchase-only HPI for the U.S. and the nine Census divisions.
 - New dashboard sections: Detailed CPI items, What is driving growth, Home prices by region.
@@ -57,18 +57,18 @@ be built out on.
 | **Treasury Fiscal Data (live)** | **Working** (2026-12-19): debt to the penny, average interest rate, 10-year auction yield and bid-to-cover. |
 | **BEA (live)** | **Working** (2026-12-19): real GDP growth and the four contributions, 1947 to Q3 2026. |
 | **Census (live)** | **Working** (2026-12-19) for units under construction. Single-family starts did not match the Census code tried, so that indicator now comes from FRED (HOUST1F). |
-| **BLS (live)** | **Not verified yet:** the API key was rejected as invalid; waiting on a new key. |
+| **BLS (live)** | **Working** (2026-12-19): all 13 series, e.g. motor vehicle insurance CPI 1985 to Nov 2026, U-6, ECI. |
 | Frontend type check and production build | **Pass** |
 | UI rendering | Smoke-tested in headless Chrome against a throwaway database filled with synthetic values (never part of the app) |
 | **FRED integration against the live API** | **Working** on the owner's Windows PC (2026-12-19): live values loaded (e.g. CPI Nov 2026, effective fed funds, mortgage rates). First live refresh: 127 of 128 FRED series loaded; the one rejection (CPI motor vehicle insurance, CUSR0000SETE, "series does not exist") is now marked unavailable and moves to the BLS connector in Phase 2. |
 | `docker compose up` | **Working** on Windows (Docker Desktop, WSL 2): all four containers built and started. |
 
 ## In progress / next milestone
-1. Verify the Phase 2 connectors live (`verify-sources`), fix any series IDs or codes that fail, then mark those sources integrated.
+1. Phase 3: housing geographic drill-down (FHFA state/metro, Census ACS) and international purchasing power (World Bank/OECD/IMF).
 2. Code is on GitHub (eolvra/Financial-Tracker); updates are `git pull` + `docker compose up -d --build`.
 
 ## Outstanding tasks (by phase)
-- **Phase 2 (remaining):** live verification of the five new connectors; gold via IMF; FOMC announcements timeline.
+- **Phase 2 (remaining):** gold via IMF; FOMC announcements timeline.
 - **Phase 3:** Housing geographic drill-down and location comparison (state → metro → county); currency dashboard PPP/GDP-per-capita/wages/cost-of-living via World Bank/OECD/IMF with comparability notes; household debt from NY Fed; watchlist price source (needs your decision on a market-data provider).
 - **Phase 4:** Scenario engine (rates +1%, home prices −10%, etc.), cross-indicator relationship views in the UI, inflation-adjusted series toggle (real home prices, real wages), monthly/annual aggregation toggle.
 - **Phase 5:** Rent vs buy, fixed vs ARM, refinancing break-even, emergency fund, savings vs inflation.

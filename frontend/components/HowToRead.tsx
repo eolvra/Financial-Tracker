@@ -19,12 +19,50 @@ const Y_AXIS: Record<string, (units: string) => ReactNode> = {
   index_100: () => <>Each line is <b>rebased to 100</b> at the start of the chosen range. A later value of 120 means 20% higher than at the start, 80 means 20% lower. This shows growth, not size: lines in different units become comparable.</>,
 };
 
+const fmt = (v: number, d = 1) => v.toLocaleString("en-US", { maximumFractionDigits: d });
+const SCALE: Record<string, number> = { thousands: 1e3, millions: 1e6, billions: 1e9, trillions: 1e12 };
+const BIG = (n: number) => (n >= 1e12 ? `${fmt(n / 1e12, 2)} trillion` : n >= 1e9 ? `${fmt(n / 1e9, 2)} billion` : n >= 1e6 ? `${fmt(n / 1e6, 2)} million` : fmt(n, 0));
+
+/** Plain-English meaning of the units, with an example from the latest value when we have one. */
+export function explainUnits(units: string, latest?: { value: number; date: string } | null): ReactNode {
+  const saar = /SAAR|annual rate/i.test(units);
+  const body = explainBase(units, latest);
+  return saar ? <>{body} <i>Annual rate</i> means each month&apos;s or quarter&apos;s pace scaled up to a full year, so periods of different length compare directly.</> : body;
+}
+
+function explainBase(units: string, latest?: { value: number; date: string } | null): ReactNode {
+  const u = units.trim();
+  const when = latest ? new Date(latest.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
+  const idx = u.match(/^index\s*\(?\s*([^=()]*\d{4}[^=()]*?)\s*=\s*100/i);
+  if (idx) {
+    const base = idx[1];
+    return <>
+      <b>{u}</b> is a score, not dollars. The source set the average for <b>{base}</b> to 100 and measures every other date against it: 150 means 1.5 times the {base} level (50% higher), 80 means 20% lower.
+      {latest && <> Here, the latest value ({when}) is <b>{fmt(latest.value)}</b>, so it is <b>{fmt(latest.value / 100, 2)} times</b> its {base} level ({fmt(Math.abs(latest.value - 100), 0)}% {latest.value >= 100 ? "higher" : "lower"}).</>}
+      {" "}What matters is how the line changes: to see the yearly rate (for a price index, the inflation rate), click <b>YoY %</b>.
+    </>;
+  }
+  if (/0\s*=\s*(normal|average)/i.test(u)) return <><b>0 is the dividing line</b>: 0 means normal (average) conditions, readings above 0 mean tighter or more stressed than average, below 0 looser. The further from 0, the more unusual.</>;
+  if (/to one/i.test(u)) return <>Values show <b>how many U.S. dollars one unit of the other currency costs</b> ({u}). A rising line means that currency got more expensive, i.e. the dollar weakened against it.</>;
+  if (/^index/i.test(u)) return <><b>{u}</b> is a score, not dollars: only its changes are meaningful. Click <b>YoY %</b> to see the change over a year.</>;
+  if (/percentage points/i.test(u)) return <>Values are in <b>percentage points</b>: the gap between two rates. 1.5 means one rate is 1.5 points above the other (e.g. 4.5% vs 3.0%).</>;
+  if (/percent/i.test(u)) return <>Values are <b>percentages</b>{/rate|yield|unemploy/i.test(u) ? "" : " (a rate or share)"}{latest ? <>; the latest ({when}) is <b>{fmt(latest.value, 2)}%</b></> : null}. A move from 4.0 to 4.5 is a rise of 0.5 percentage points.</>;
+  const sc = u.match(/^(thousands|millions|billions|trillions)(?:\s+of\s+([^(,]+))?/i);
+  if (sc) {
+    const m = SCALE[sc[1].toLowerCase()];
+    const what = (sc[2] ?? "").trim().toLowerCase();
+    return <>Values are in <b>{u}</b>: multiply the axis numbers by {fmt(m, 0)}.{latest && <> The latest ({when}) is {fmt(latest.value)}, i.e. about <b>{BIG(latest.value * m)}{what ? ` ${what}` : ""}</b>.</>}{/chained|constant|real/i.test(u) ? " Chained dollars remove inflation, so changes reflect real quantities, not prices." : ""}</>;
+  }
+  if (/dollar|usd/i.test(u)) return <>Values are in <b>{u}</b>{latest ? <>; the latest ({when}) is <b>{fmt(latest.value, 2)}</b></> : null}. These are the dollars of each date (not adjusted for inflation) unless the name says real, chained or constant dollars.</>;
+  return <>Values are in <b>{u || "the source's units"}</b>{latest ? <>; the latest ({when}) is <b>{fmt(latest.value, 2)}</b></> : null}. Higher on the chart means a larger value.</>;
+}
+
 /** Guide for the shared time-series chart, worded for the transform being shown. */
-export function TimeSeriesGuide({ transform, units, multi, range, extra }: { transform: string; units: string; multi: boolean; range: string; extra?: ReactNode }) {
+export function TimeSeriesGuide({ transform, units, multi, range, extra, latest }: { transform: string; units: string; multi: boolean; range: string; extra?: ReactNode; latest?: { value: number; date: string } | null }) {
   return (
     <HowToRead>
       {extra && <p><b>What this chart shows.</b> {extra}</p>}
-      <p><b>The y-axis.</b> {(Y_AXIS[transform] ?? Y_AXIS.level)(units)}</p>
+      <p><b>The y-axis.</b> {transform === "level" ? explainUnits(units, multi ? null : latest) : (Y_AXIS[transform] ?? Y_AXIS.level)(units)}</p>
       <p><b>The x-axis</b> is time. The range buttons (1Y … Max) change how far back it goes{range === "max" ? "; Max shows the full history available from the source" : ""}. Hover over a line to read the exact value and date.</p>
       {multi && <p><b>Several lines</b> share one y-axis{transform === "level" ? ", so compare them only when they are in the same units" : ""}. The legend names each line; click a name to hide or show it.</p>}
       <p><b>Grey shaded bands</b> are U.S. recessions as dated by the NBER. A break in a line is a missing observation at the source; gaps are never filled in.</p>

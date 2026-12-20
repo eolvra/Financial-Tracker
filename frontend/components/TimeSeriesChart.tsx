@@ -138,7 +138,8 @@ export default function TimeSeriesChart({ keys, defaultRange = "10y", defaultTra
           </div>
         </div>
       )}
-      <TimeSeriesGuide transform={transform} units={transform === "level" ? firstMeta?.units ?? "" : ""} multi={keys.length > 1} range={range} extra={howTo} />
+      <TimeSeriesGuide transform={transform} units={transform === "level" ? firstMeta?.units ?? "" : ""} multi={keys.length > 1} range={range} extra={howTo}
+        latest={(() => { const pts = series[0]?.points.filter((p) => p[1] !== null) ?? []; const l = pts[pts.length - 1]; return l ? { value: l[1] as number, date: l[0] } : null; })()} />
     </div>
   );
 }

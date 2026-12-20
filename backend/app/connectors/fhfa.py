@@ -95,8 +95,8 @@ class FhfaConnector:
                     continue
                 code, lvl = state_code(pid), "state"
             else:
-                code, name = metro_code(pid), pname
                 lvl = "metro_division" if "(MSAD)" in pname else "metro"
+                code, name = metro_code(pid), pname.replace("(MSAD)", "").strip()
             out.append(Place(series_id=f"{spec}&place_id={pid}", code=code, name=name, level=lvl))
         if not out:
             raise ConnectorError(f"FHFA master file has no places for {want}")

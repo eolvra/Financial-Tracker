@@ -51,10 +51,11 @@ be built out on.
 - Derived price-to-income and rent-to-income ratios, labelled as derived (computed by the platform from two official series).
 - Local series are stored as "panels" (one indicator per place) and refreshed by a separate daily job (`refresh-local`), so a slow download cannot delay the national refresh. Migration 0003.
 - Data-quality page has a National / States & metros toggle.
+- Added 2026-12-20 after the first live check: FHFA publishes the 11 largest metros (Atlanta, New York, Dallas …) only by metropolitan division, which split them into two unlinked list entries. Census ACS metropolitan divisions are now loaded and linked to their metro, divisions are listed under their metro, and a metro without its own index points to its divisions. A "How to read the home price chart" section explains the rebased y-axis with an example from the current selection. Divisions await live verification.
 
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 62 backend tests (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 65 backend tests (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 

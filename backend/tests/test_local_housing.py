@@ -48,8 +48,14 @@ def acs_handler(req: httpx.Request):
         return httpx.Response(200, json=[["NAME", *vars_, "state"], ["California", *vals(2000), "06"],
                                          ["Texas", *vals(1200), "48"], ["Puerto Rico", *vals(500), "72"]])
     geo = "metropolitan statistical area/micropolitan statistical area"
+    if fr == "metropolitan division:*":
+        assert req.url.params["in"] == f"{geo}:*"
+        return httpx.Response(200, json=[["NAME", *vars_, geo, "metropolitan division"],
+                                         ["New York-Jersey City-White Plains, NY-NJ Metro Division; New York-Newark-Jersey City, NY-NJ Metro Area",
+                                          *vals(2500), "35620", "35614"]])
     return httpx.Response(200, json=[["NAME", *vars_, geo],
                                      ["Austin-Round Rock-San Marcos, TX Metro Area", *vals(1500), "12420"],
+                                     ["New York-Newark-Jersey City, NY-NJ Metro Area", *vals(2400), "35620"],
                                      ["Zapata, TX Micro Area", *vals(300), "49820"],
                                      ["Odd, XX Metro Area", *["-666666666"] * len(vars_), "99999"]])
 
@@ -75,19 +81,20 @@ def test_acs_batches_years_skips_unreleased_and_micro_areas():
     n_years = THIS_YEAR - 2005
     assert len(seen) == n_years  # one call per year for both variables
     places = c.discover("acs1?var=B25077_001E", "metro")
-    assert [p.code for p in places] == ["MSA-12420", "MSA-99999"]  # micro area dropped
+    assert [p.code for p in places] == ["MSA-12420", "MSA-35620", "MSA-99999"]  # micro area dropped
     r = c.fetch(places[0].series_id)
     assert dt.date(2020, 1, 1) not in {o.date for o in r.observations}  # a gap, never filled in
     assert "2020" in r.metadata.notes
-    odd = c.fetch(places[1].series_id)
+    odd = c.fetch(places[2].series_id)
     assert all(o.value is None for o in odd.observations)  # Census sentinel = not available
 
 
 def test_acs_network_errors_are_not_treated_as_missing_years():
     c = CensusAcsConnector(api_key="k", client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503))))
     from app.connectors.base import ConnectorError
+    c.prefetch_panels([("acs1?var=B25077_001E", "state")])  # the error is kept for that level...
     with pytest.raises(ConnectorError, match="after retries"):
-        c.prefetch_panels([("acs1?var=B25077_001E", "state")])
+        c.discover("acs1?var=B25077_001E", "state")  # ...and reported by its panels
 
 
 @pytest.fixture
@@ -128,3 +135,36 @@ def test_location_api(db, loaded):
     rk = api.get("/api/v1/locations/rankings?metric=hpi&level=state").json()
     assert [r["code"] for r in rk["rows"]] == ["US-CA", "US-TX"] and rk["us"]["change_1y_pct"] is not None
     assert api.get("/api/v1/locations/US").status_code == 404
+
+
+def test_acs_divisions_link_to_their_metro_and_fail_on_their_own():
+    c = CensusAcsConnector(api_key="k", client=httpx.Client(transport=httpx.MockTransport(acs_handler)))
+    c.prefetch_panels([("acs1?var=B25077_001E", "division")])
+    [d] = c.discover("acs1?var=B25077_001E", "division")
+    assert (d.code, d.level, d.parent, d.name) == ("MSA-35614", "metro_division", "MSA-35620", "New York-Jersey City-White Plains, NY-NJ")
+    assert c.fetch(d.series_id).observations
+
+    def broken(req):
+        if req.url.params["for"].startswith("metropolitan division"):
+            return httpx.Response(503)
+        return acs_handler(req)
+    c2 = CensusAcsConnector(api_key="k", client=httpx.Client(transport=httpx.MockTransport(broken)))
+    c2.prefetch_panels([("acs1?var=B25077_001E", "state"), ("acs1?var=B25077_001E", "division")])
+    assert c2.discover("acs1?var=B25077_001E", "state")  # other levels unaffected
+    from app.connectors.base import ConnectorError
+    with pytest.raises(ConnectorError):
+        c2.discover("acs1?var=B25077_001E", "division")
+
+
+def test_metro_divisions_in_location_api(db, loaded):
+    metros = api.get("/api/v1/locations?level=metro").json()
+    codes = [m["code"] for m in metros]
+    assert codes.index("MSA-35614") == codes.index("MSA-35620") + 1  # division listed under its metro
+    div = next(m for m in metros if m["code"] == "MSA-35614")
+    assert div["parent"] == "MSA-35620" and div["parent_name"].startswith("New York-Newark")
+    assert next(m for m in metros if m["code"] == "MSA-35620")["divisions"] == ["MSA-35614"]
+    ny = api.get("/api/v1/locations/MSA-35620").json()
+    assert "hpi_at" not in ny["metrics"] and ny["divisions"][0]["code"] == "MSA-35614"
+    d = api.get("/api/v1/locations/MSA-35614").json()
+    assert d["parent"]["code"] == "MSA-35620" and {"hpi_at", "home_value", "income"} <= set(d["metrics"])
+    assert "(MSAD)" not in d["name"]

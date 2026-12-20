@@ -13,7 +13,8 @@ import type { Status } from "@/lib/types";
 
 type Level = "state" | "metro";
 type Metric = "hpi" | "hpi_at" | "home_value" | "rent" | "income";
-interface Place { code: string; name: string; level: string; metrics: string[] }
+interface Place { code: string; name: string; level: string; metrics: string[]; parent?: string | null; parent_name?: string | null; divisions?: string[] }
+interface GeoRef { code: string; name: string }
 interface Block {
   key: string; name: string; label: string; units: string; units_short: string; frequency: string; status: Status; source: string | null;
   description: string | null; limitations: string | null; notes: string | null;
@@ -22,7 +23,7 @@ interface Block {
   us: { key: string; latest: number | null; latest_date: string | null; change_1y_pct: number | null; change_5y_pct: number | null; points: [string, number | null][] } | null;
 }
 interface Derived { label: string; units: string; derived: true; note: string; latest: number | null; latest_date: string | null; us_latest: number | null; points: [string, number | null][]; us_points: [string, number | null][] }
-interface Detail { code: string; name: string; level: string; metrics: Partial<Record<Metric, Block>>; derived: Record<string, Derived>; notes: string[] }
+interface Detail { code: string; name: string; level: string; metrics: Partial<Record<Metric, Block>>; derived: Record<string, Derived>; notes: string[]; parent?: GeoRef | null; divisions?: GeoRef[] }
 interface RankRow { code: string; name: string; level: string; latest: number | null; latest_date: string; change_1y_pct: number | null; change_5y_pct: number | null; status: Status }
 interface Rankings { metric: string; label: string; level: string; rows: RankRow[]; basis: string; note?: string; us: { latest: number | null; latest_date: string; change_1y_pct: number | null; change_5y_pct: number | null } | null }
 
@@ -115,8 +116,8 @@ export default function LocalHousing() {
             <div className="flex flex-wrap gap-1 max-h-[260px] overflow-auto">
               {matches.map((p) => (
                 <button key={p.code} className="btn" aria-pressed={selected.includes(p.code)} onClick={() => toggle(p.code)}
-                  title={p.level === "metro_division" ? "FHFA metropolitan division" : p.code}>
-                  {p.name}{p.level === "metro_division" ? " (division)" : ""}
+                  title={p.level === "metro_division" ? `Metropolitan division${p.parent_name ? ` of the ${p.parent_name} metro area` : ""}` : p.divisions?.length ? `FHFA publishes home prices for this metro only by division (${p.divisions.length})` : p.code}>
+                  {p.level === "metro_division" && p.parent_name ? "↳ " : ""}{p.name}{p.level === "metro_division" ? " (division)" : ""}
                 </button>
               ))}
               {places.length > matches.length && <div className="text-[11px] faint w-full mt-1">Showing {matches.length} of {places.length}. Type to narrow the list.</div>}
@@ -130,6 +131,18 @@ export default function LocalHousing() {
             : <div className="text-sm muted h-[300px] flex items-center justify-center">{chosen.length < selected.length ? "Loading…" : "No FHFA index for this selection (FHFA publishes the largest metros only by division)."}</div>}
         </Panel>
       </div>
+
+      {chosen.filter((d) => !d.metrics[hpiMetric] && d.divisions?.length).map((d) => (
+        <div key={d.code} className="rounded-lg border p-3 text-sm" style={{ borderColor: "var(--border)", background: "var(--surface-1)" }}>
+          <b>{d.name}</b> has no metro-wide home price index: FHFA publishes this metro only by metropolitan division.
+          Add a division to see its home prices:{" "}
+          {d.divisions!.map((v) => (
+            <button key={v.code} className="btn ml-1" aria-pressed={selected.includes(v.code)} onClick={() => toggle(v.code)}>{v.name}</button>
+          ))}
+        </div>
+      ))}
+
+      <HowToRead hpi={hpiSeries.map((x, i) => ({ name: x.d.name, pts: out[i] }))} us={usHpi ? out[out.length - 1] : null} base={base} level={level} />
 
       {chosen.length > 0 && (
         <Panel title="Side by side" note={<>ACS values are survey estimates in each year's dollars (latest year shown); 2020 is missing because the Census Bureau did not publish standard 1-year estimates for it. <b>Price-to-income</b> and <b>rent-to-income</b> are derived by the platform from two ACS estimates for the same place and year.</>}>
@@ -165,7 +178,7 @@ export default function LocalHousing() {
                 </tr>
                 <tr>
                   <td>Data status</td>
-                  {chosen.map((d) => <td key={d.code}>{d.metrics[hpiMetric] ? <StatusBadge status={d.metrics[hpiMetric]!.status} /> : "—"}</td>)}
+                  {chosen.map((d) => { const b = d.metrics[hpiMetric] ?? Object.values(d.metrics)[0]; return <td key={d.code}>{b ? <StatusBadge status={b.status} /> : "—"}</td>; })}
                   <td />
                 </tr>
               </tbody>
@@ -184,7 +197,7 @@ export default function LocalHousing() {
               <tbody>{ranks.rows.map((r, i) => (
                 <tr key={r.code} className="cursor-pointer" onClick={() => toggle(r.code)} style={{ background: selected.includes(r.code) ? "var(--surface-2)" : undefined }}>
                   <td className="num faint">{i + 1}</td>
-                  <td>{r.name}{r.level === "metro_division" ? <span className="faint"> (division)</span> : null}</td>
+                  <td>{r.name}{r.level === "metro_division" ? <span className="faint"> (division{places?.find((p) => p.code === r.code)?.parent_name ? ` of ${places.find((p) => p.code === r.code)!.parent_name}` : ""})</span> : null}</td>
                   <td className="num text-right">{rankMetric.startsWith("hpi") ? fmtNum(r.latest, null, 1) : usd(r.latest)}</td>
                   <td className="num faint">{fmtDate(r.latest_date, rankMetric.startsWith("hpi") ? "q" : "a")}</td>
                   <td className="num text-right">{pct(r.change_1y_pct)}</td>
@@ -196,5 +209,35 @@ export default function LocalHousing() {
         )}
       </Panel>
     </div>
+  );
+}
+
+/** Plain-English guide to the rebased chart, with a worked example from the current selection. */
+function HowToRead({ hpi, us, base, level }: { hpi: { name: string; pts: [string, number][] }[]; us: [string, number][] | null; base: string | null; level: Level }) {
+  const ex = hpi.find((h) => h.pts.length);
+  const last = ex ? ex.pts[ex.pts.length - 1] : null;
+  const usLast = us && us.length ? us[us.length - 1] : null;
+  const chg = (v: number) => `${Math.abs(v - 100).toFixed(0)}% ${v >= 100 ? "higher" : "lower"}`;
+  return (
+    <Panel title="How to read the home price chart">
+      <div className="grid gap-3 md:grid-cols-2 text-[13px] leading-relaxed">
+        <div>
+          <p><b>What the y-axis means.</b> Each line starts at 100 on the start date ({base ? fmtDate(base, "q") : "the first quarter every selected place has data"}).
+            Any later value tells you how much prices changed since then: <b>150</b> means prices are 50% higher than at the start, <b>200</b> means they doubled, and <b>90</b> means they are 10% lower.
+            The numbers are not dollars.</p>
+          <p className="mt-2"><b>What is being measured.</b> The {level === "state" ? "FHFA purchase-only" : "FHFA all-transactions"} index tracks the
+            price of the <i>same homes</i> each time they sell{level === "state" ? "" : " or are appraised for a refinance"}, so it measures price <i>change</i>, not price level. It is not adjusted for inflation.</p>
+        </div>
+        <div>
+          <p><b>Comparing lines.</b> A steeper line means prices rose faster. A line above the dotted U.S. line means that place&apos;s prices grew faster than the nation&apos;s since the start date.
+            A line being higher does <i>not</i> mean homes there cost more; for dollar levels, see <b>Median home value</b> in the table below.</p>
+          <p className="mt-2"><b>The 5Y / 10Y / 20Y buttons</b> move the start date. Because every line is reset to 100 at the new start, the order of the lines can change: a place that boomed early may look slower over 5 years.</p>
+          {ex && last && (
+            <p className="mt-2 rounded px-2 py-1" style={{ background: "var(--surface-2)" }}><b>Example from your selection:</b> {ex.name} is at {last[1].toFixed(0)} in {fmtDate(last[0], "q")}, so its prices are {chg(last[1])} than in {fmtDate(base!, "q")}
+              {usLast ? <>, compared with {chg(usLast[1])} for the United States ({usLast[1].toFixed(0)})</> : null}.</p>
+          )}
+        </div>
+      </div>
+    </Panel>
   );
 }

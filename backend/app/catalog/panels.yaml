@@ -68,6 +68,9 @@ panels:
   - <<: *acs_value
     key: home_value_metro
     level: metro
+  - <<: *acs_value
+    key: home_value_division
+    level: division
   - &acs_rent
     key: rent_us
     metric: rent
@@ -86,6 +89,9 @@ panels:
   - <<: *acs_rent
     key: rent_metro
     level: metro
+  - <<: *acs_rent
+    key: rent_division
+    level: division
   - &acs_income
     key: income_us
     metric: income
@@ -104,3 +110,6 @@ panels:
   - <<: *acs_income
     key: income_metro
     level: metro
+  - <<: *acs_income
+    key: income_division
+    level: division

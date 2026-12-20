@@ -60,6 +60,7 @@ class Place:
     code: str  # platform geography code, e.g. US-CA, MSA-31080
     name: str
     level: str  # country | state | metro | metro_division
+    parent: str | None = None  # e.g. the metro area a metropolitan division belongs to
 
 
 class Connector(Protocol):

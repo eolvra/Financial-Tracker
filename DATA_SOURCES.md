@@ -78,7 +78,7 @@ All five were verified against the live APIs with `python -m app.cli verify-sour
 ### Census ACS 1-year — U.S. Census Bureau (Phase 3, verified live 2026-12-20)
 * Docs: https://www.census.gov/data/developers/data-sets/acs-1year.html · same free Census key.
 * Median home value (B25077), median gross rent (B25064), median household income (B19013) for the
-  U.S., states and metro areas, 2005 onward. Survey estimates with margins of error; 2020 had no
+  U.S., states, metro areas and metropolitan divisions (linked to their metro), 2005 onward. Survey estimates with margins of error; 2020 had no
   standard 1-year release, so that year is a gap. Sentinel values (negative codes) are stored as missing.
 
 ## Planned free sources (connectors not built yet)

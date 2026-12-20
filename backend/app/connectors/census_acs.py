@@ -10,7 +10,10 @@ Panel spec: ``acs1?var=<variable>``; a place's series ID adds ``&geo=<for clause
 ``prefetch_panels`` downloads each (year, geography level) once with every variable the
 refresh needs, so a full refresh is about 20 years x 3 levels requests. Census sentinel
 values (negative numbers such as -666666666, meaning "not available") are stored as gaps.
-Only metropolitan areas are kept (micropolitan areas are excluded).
+Only metropolitan areas are kept (micropolitan areas are excluded). Level ``division`` loads
+the metropolitan divisions of the 11 largest metros, each linked to its metro area; FHFA
+publishes home price indexes for those metros only by division, so this is what lets the
+two sources meet.
 """
 from __future__ import annotations
 
@@ -27,8 +30,10 @@ log = logging.getLogger(__name__)
 URL = "https://api.census.gov/data/{year}/acs/acs1"
 FIRST_YEAR = 2005
 METRO = "metropolitan statistical area/micropolitan statistical area"
-FOR = {"us": "us:1", "state": "state:*", "metro": f"{METRO}:*"}
-GEO_COL = {"us": "us", "state": "state", "metro": METRO}
+DIVISION = "metropolitan division"
+FOR = {"us": "us:1", "state": "state:*", "metro": f"{METRO}:*", "division": f"{DIVISION}:*"}
+IN = {"division": f"{METRO}:*"}  # divisions are nested in their metro area
+GEO_COL = {"us": "us", "state": "state", "metro": METRO, "division": DIVISION}
 PUBLISHER = "U.S. Census Bureau (American Community Survey)"
 
 
@@ -52,6 +57,7 @@ class CensusAcsConnector:
         self._tables: dict[tuple[str, int], dict[str, dict[str, str]]] = {}
         self._vars: dict[str, set[str]] = {}
         self.missing_years: dict[str, list[int]] = {}
+        self._level_errors: dict[str, ConnectorError] = {}
 
     def _years(self) -> list[int]:
         return list(range(FIRST_YEAR, dt.date.today().year))
@@ -66,6 +72,8 @@ class CensusAcsConnector:
             if (level, year) in self._tables:
                 continue
             params = {"get": ",".join(["NAME", *sorted(variables)]), "for": FOR[level], "key": self.api_key}
+            if level in IN:
+                params["in"] = IN[level]
             try:
                 resp = self.http.request("GET", URL.format(year=year), params=params)
             except ConnectorError as exc:
@@ -96,14 +104,26 @@ class CensusAcsConnector:
             _, p = parse_spec(spec)
             self._vars.setdefault(level, set()).add(p["var"])
         for level, variables in self._vars.items():
-            self._download(level, variables)
+            try:
+                self._download(level, variables)
+            except ConnectorNotConfigured:
+                raise
+            except ConnectorError as exc:
+                # One geography level failing (e.g. divisions) must not stop the others;
+                # the panels of that level report this error.
+                self._level_errors[level] = exc
+
+    def _ensure(self, level: str, var: str) -> None:
+        if level in self._level_errors:
+            raise self._level_errors[level]
+        if not any(k[0] == level for k in self._tables) or var not in self._vars.get(level, set()):
+            self._vars.setdefault(level, set()).add(var)
+            self._tables = {k: v for k, v in self._tables.items() if k[0] != level}
+            self._download(level, self._vars[level])
 
     def discover(self, spec: str, level: str) -> list[Place]:
         _, p = parse_spec(spec)
-        if not any(k[0] == level for k in self._tables) or p["var"] not in self._vars.get(level, set()):
-            self._vars.setdefault(level, set()).add(p["var"])
-            self._tables = {k: v for k, v in self._tables.items() if k[0] != level}
-            self._download(level, self._vars[level])
+        self._ensure(level, p["var"])
         latest = max(y for (lv, y) in self._tables if lv == level)
         places = []
         for gid, row in sorted(self._tables[(level, latest)].items()):
@@ -114,6 +134,12 @@ class CensusAcsConnector:
                 if gid not in STATES:
                     continue  # Puerto Rico
                 code, lvl = state_code(STATES[gid][0]), "state"
+            elif level == "division":
+                cbsa = row.get(METRO)
+                name = name.split(";")[0].strip().removesuffix(" Metro Division").removesuffix(" Metropolitan Division")
+                places.append(Place(series_id=f"{spec}&geo={DIVISION}:{gid}", code=metro_code(gid), name=name,
+                                    level="metro_division", parent=metro_code(cbsa) if cbsa else None))
+                continue
             else:
                 if not name.endswith("Metro Area"):
                     continue  # skip micropolitan areas
@@ -131,8 +157,7 @@ class CensusAcsConnector:
         level = {v.split(":")[0]: k for k, v in FOR.items()}.get(gtype)
         if not var or level is None:
             raise ConnectorError(f"Bad ACS series spec: {series_id!r}")
-        if not any(k[0] == level for k in self._tables) or var not in self._vars.get(level, set()):
-            self.prefetch_panels([(series_id, level)])
+        self._ensure(level, var)
         rows = []
         for (lv, year), table in sorted(self._tables.items()):
             if lv != level or gid not in table:

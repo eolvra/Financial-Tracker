@@ -104,13 +104,13 @@ def _ratio(num: pd.Series, den: pd.Series, factor: float = 1.0) -> pd.Series:
 def list_locations(level: str | None = Query(None, pattern="^(state|metro)$"), q: str | None = None,
                    db: Session = Depends(get_db)):
     rows = db.execute(
-        select(Geography.code, Geography.name, Geography.level, Indicator.panel_key)
+        select(Geography.code, Geography.name, Geography.level, Indicator.panel_key, Geography.parent_code)
         .join(Indicator, Indicator.geography_code == Geography.code)
         .where(Indicator.panel_key.is_not(None), Indicator.last_observation_date.is_not(None))
     ).all()
     panels = load_panels()
     out: dict[str, dict] = {}
-    for code, name, lvl, pk in rows:
+    for code, name, lvl, pk, parent in rows:
         if code == "US":
             continue
         if level == "state" and lvl != "state":
@@ -119,11 +119,22 @@ def list_locations(level: str | None = Query(None, pattern="^(state|metro)$"), q
             continue
         if q and q.lower() not in name.lower() and q.lower() not in code.lower():
             continue
-        e = out.setdefault(code, {"code": code, "name": name, "level": lvl, "metrics": []})
+        e = out.setdefault(code, {"code": code, "name": name, "level": lvl, "metrics": [],
+                                  "parent": parent if lvl == "metro_division" and parent != "US" else None})
         m = panels[pk].metric if pk in panels else None
         if m and m not in e["metrics"]:
             e["metrics"].append(m)
-    return sorted(out.values(), key=lambda e: (e["level"], e["name"]))
+    # Metropolitan divisions are listed right after their metro area (FHFA publishes home
+    # prices for the largest metros only by division, the Census publishes both).
+    for e in out.values():
+        e["parent_name"] = out[e["parent"]]["name"] if e.get("parent") in out else None
+        e["divisions"] = sorted(d["code"] for d in out.values() if d.get("parent") == e["code"])
+
+    def sort_key(e):
+        if e.get("parent") in out:
+            return (e["level"] == "state", out[e["parent"]]["name"].lower(), 1, e["name"].lower())
+        return (e["level"] == "state", e["name"].lower(), 0, "")
+    return sorted(out.values(), key=sort_key)
 
 
 @router.get("/rankings")
@@ -210,7 +221,14 @@ def location(code: str, db: Session = Depends(get_db)):
                     "latest": _f(r.iloc[-1]), "latest_date": r.index[-1].date().isoformat(),
                     "us_latest": _f(ru.iloc[-1]) if len(ru) else None, "points": _points(r), "us_points": _points(ru),
                 }
+    parent = None
+    if g.level == "metro_division" and g.parent_code and g.parent_code != "US":
+        pg = db.scalar(select(Geography).where(Geography.code == g.parent_code))
+        parent = {"code": pg.code, "name": pg.name} if pg else None
+    divisions = [{"code": d.code, "name": d.name} for d in db.scalars(
+        select(Geography).where(Geography.parent_code == g.code, Geography.level == "metro_division").order_by(Geography.name))]
     return {"code": g.code, "name": g.name, "level": g.level, "metrics": metrics, "derived": derived,
+            "parent": parent, "divisions": divisions,
             "notes": [
                 "Home price indexes measure price changes for the same homes over time; their levels are not comparable between places.",
                 "ACS values are survey estimates in nominal dollars of each year; 2020 is missing because the Census Bureau did not release standard 1-year estimates for it.",

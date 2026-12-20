@@ -27,11 +27,13 @@ log = logging.getLogger(__name__)
 def ensure_geography(session: Session, place: Place, parent: str | None = None) -> None:
     row = session.scalar(select(Geography).where(Geography.code == place.code))
     if row is None:
-        row = Geography(code=place.code, name=place.name, level=place.level, parent_code=parent,
+        row = Geography(code=place.code, name=place.name, level=place.level, parent_code=place.parent or parent,
                         currency_code="USD")
         session.add(row)
     elif place.level != "country":
         row.name, row.level = place.name, place.level
+        if place.parent:
+            row.parent_code = place.parent  # e.g. a metropolitan division's metro area
 
 
 def ensure_indicator(session: Session, panel: PanelDef, place: Place, source: DataSource) -> Indicator:

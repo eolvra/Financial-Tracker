@@ -142,7 +142,7 @@ class PanelDef:
     metric: str
     name: str
     source: str
-    level: str  # us | state | metro
+    level: str  # us | state | metro | division (metropolitan divisions)
     spec: str
     frequency: str
     units: str
@@ -187,8 +187,8 @@ def validate_catalog() -> list[str]:
     for pnl in load_panels().values():
         if pnl.source not in sources:
             problems.append(f"panel {pnl.key}: unknown source {pnl.source}")
-        if pnl.level not in ("us", "state", "metro"):
-            problems.append(f"panel {pnl.key}: level must be us, state or metro")
+        if pnl.level not in ("us", "state", "metro", "division"):
+            problems.append(f"panel {pnl.key}: level must be us, state, metro or division")
         if pnl.frequency not in FREQUENCY_NAMES:
             problems.append(f"panel {pnl.key}: bad frequency {pnl.frequency}")
     dash = load_dashboards()

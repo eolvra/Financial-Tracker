@@ -71,7 +71,7 @@ Migrations: Alembic (`backend/alembic/versions`). `python -m app.cli init` = mig
 `GET /dashboards/landing · /dashboards/{slug}`
 `GET /markets/yield-curve · /currency/compare · /inflation/categories · /inflation/wages-vs-prices · /economy/recession-panel`
 `GET /analytics/summary/{key} · /analytics/cycles · /analytics/correlation`
-`GET /calculators/purchasing-power · /calculators/mortgage`
+`GET /calculators/purchasing-power · /calculators/mortgage · /calculators/defaults · /calculators/rent-vs-buy · /calculators/fixed-vs-arm · /calculators/refinance · /calculators/emergency-fund · /calculators/savings-vs-inflation` (decision tools live in `routes/decisions.py`; inputs are user assumptions, results are labelled hypothetical)
 `GET /quality/summary · /quality/runs · /quality/runs/{id} · /quality/issues`
 `GET /locations[?level&q] · /locations/rankings?metric&level · /locations/{code}`
 `GET|POST|DELETE /watchlists…` · `POST /admin/refresh` (token)

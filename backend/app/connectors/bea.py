@@ -3,7 +3,8 @@
 Series spec: ``<dataset>/<table>/<frequency>/<line>?desc=<expected line description>``
 e.g. ``NIPA/T10102/Q/2?desc=Personal consumption expenditures``.
 
-* A whole table is requested once per refresh (Year=ALL) and shared by its lines.
+* A whole table is requested once per refresh and shared by its lines: all years on first
+  load, the last six years afterwards. A failed download is not retried for every line.
 * ``desc`` guards against BEA renumbering table lines: if the line's description does not
   start with the expected text the fetch fails loudly instead of loading the wrong series.
 * Values are scaled to the units in the catalog only if the spec says so (``scale=``);
@@ -56,19 +57,26 @@ class BeaConnector:
     def __init__(self, api_key: str | None = None, client=None):
         self.api_key = api_key if api_key is not None else get_settings().bea_api_key
         self.http = Http("BEA", min_interval=0.7, client=client, timeout=180)  # Year=ALL tables are slow to build
-        self._tables: dict[tuple[str, str, str], dict] = {}
+        self._tables: dict[tuple, dict | Exception] = {}
 
-    def _table(self, dataset: str, table: str, freq: str) -> dict:
-        k = (dataset, table, freq)
+    def _table(self, dataset: str, table: str, freq: str, years: str = "ALL") -> dict:
+        k = (dataset, table, freq, years)
         if k in self._tables:
-            return self._tables[k]
+            hit = self._tables[k]
+            if isinstance(hit, Exception):  # one failed download fails the table's lines once, not N times
+                raise hit
+            return hit
         if not self.api_key:
             raise ConnectorNotConfigured(
                 "BEA_API_KEY is not set. Get a free key at https://apps.bea.gov/api/signup/ and put it in .env"
             )
         params = {"UserID": self.api_key, "method": "GetData", "DataSetName": dataset, "TableName": table,
-                  "Frequency": freq, "Year": "ALL", "ResultFormat": "JSON"}
-        data = self.http.get_json(URL, params=params)
+                  "Frequency": freq, "Year": years, "ResultFormat": "JSON"}
+        try:
+            data = self.http.get_json(URL, params=params)
+        except ConnectorError as exc:
+            self._tables[k] = exc
+            raise
         root = data.get("BEAAPI") or {}
         results = root.get("Results") or {}
         if isinstance(results, list):
@@ -76,7 +84,9 @@ class BeaConnector:
         err = root.get("Error") or results.get("Error")
         if err:
             detail = err.get("APIErrorDescription") or err.get("ErrorDetail") or err
-            raise ConnectorError(f"BEA error for {dataset}/{table}: {detail}")
+            err_exc = ConnectorError(f"BEA error for {dataset}/{table}: {detail}")
+            self._tables[k] = err_exc
+            raise err_exc
         self._tables[k] = results
         return results
 
@@ -89,7 +99,15 @@ class BeaConnector:
         if len(parts) != 4:
             raise ConnectorError(f"Bad BEA series spec: {series_id!r}")
         dataset, table, freq, line = parts
-        res = self._table(dataset, table, freq)
+        # Full history on first load; afterwards the last 6 years (covers BEA's annual updates,
+        # which revise about five years). Comprehensive updates are picked up by a full reload.
+        window = None
+        years = "ALL"
+        if have_until is not None:
+            first = have_until.year - 5
+            years = ",".join(str(y) for y in range(first, dt.date.today().year + 1))
+            window = dt.date(first, 1, 1)
+        res = self._table(dataset, table, freq, years)
         rows = [r for r in res.get("Data") or [] if str(r.get("LineNumber")) == line]
         if not rows:
             raise ConnectorError(f"BEA table {table} has no line {line}")
@@ -119,4 +137,4 @@ class BeaConnector:
             notes=f"Source: BEA API (direct), {dataset} table {table}, line {line} ('{desc}'). "
                   f"BEA unit: {unit}" + (f", unit multiplier 10^{mult}" if mult not in (None, "", "0") else "") + ".",
         )
-        return FetchResult(md, sorted(obs.values(), key=lambda r: r.date))
+        return FetchResult(md, sorted(obs.values(), key=lambda r: r.date), window_start=window)

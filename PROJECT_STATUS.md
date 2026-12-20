@@ -46,13 +46,13 @@ be built out on.
 
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 56 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 57 backend tests (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
 | Item | Status |
 |---|---|
-| Backend unit + API tests | **Pass** (56/56) on PostgreSQL 16 |
+| Backend unit + API tests | **Pass** (57/57) on PostgreSQL 16 |
 | **FHFA (live)** | **Working** on the owner's PC (2026-12-19): all 10 HPI series, 1991 to Sep 2026. |
 | **Treasury Fiscal Data (live)** | **Working** (2026-12-19): debt to the penny, average interest rate, 10-year auction yield and bid-to-cover. |
 | **BEA (live)** | **Working** (2026-12-19): real GDP growth and the four contributions, 1947 to Q3 2026. |

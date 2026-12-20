@@ -178,3 +178,23 @@ def test_census_204_means_no_rows_for_spec():
     c = CensusConnector(api_key="k", client=client(lambda r: httpx.Response(204)))
     with pytest.raises(ConnectorError, match="no rows"):
         c.fetch("resconst?category_code=STARTS&data_type_code=NOPE")
+
+
+def test_bea_failure_is_cached_per_table_and_incremental_uses_recent_years():
+    hits = []
+
+    def failing(req):
+        hits.append(req.url.params["Year"])
+        return httpx.Response(400, text="nope")
+    c = BeaConnector(api_key="k", client=client(failing))
+    for line in (2, 7):
+        with pytest.raises(ConnectorError):
+            c.fetch(f"NIPA/T10102/Q/{line}")
+    assert hits == ["ALL"]
+    seen = []
+
+    def ok(req):
+        seen.append(req.url.params["Year"])
+        return httpx.Response(200, json=_bea([(2, "Personal consumption expenditures", "2026Q3", "2.0")]))
+    r = BeaConnector(api_key="k", client=client(ok)).fetch("NIPA/T10102/Q/2", have_until=dt.date(2026, 7, 1))
+    assert seen[0].startswith("2021,") and r.window_start == dt.date(2021, 1, 1)

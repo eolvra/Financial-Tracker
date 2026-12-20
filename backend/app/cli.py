@@ -42,9 +42,33 @@ def cmd_sync() -> None:
     print(f"Catalog synced: {counts}")
 
 
+def _sync_first(s) -> None:
+    """Load catalog changes (new indicators after a `git pull`) before refreshing."""
+    problems = validate_catalog()
+    if problems:
+        print("Catalog problems:\n  " + "\n  ".join(problems))
+        sys.exit(1)
+    sync_catalog(s)
+    s.flush()
+
+
+def _split_keys(keys: str | None) -> list[str] | None:
+    # PowerShell turns an unquoted a,b,c into separate words; accept commas and spaces.
+    return [k for k in keys.replace(",", " ").split() if k] if keys else None
+
+
 def cmd_refresh(keys: str | None, vintages: bool) -> None:
     with session_scope() as s:
-        run = run_refresh(s, keys=keys.split(",") if keys else None, vintages=vintages, trigger="cli")
+        _sync_first(s)
+        wanted = _split_keys(keys)
+        if wanted:
+            from app.pipeline.ingest import select_indicators
+
+            found = {i.key for i in select_indicators(s, wanted, vintages)}
+            for k in wanted:
+                if k not in found:
+                    print(f"  Not refreshed: '{k}' is not a loadable indicator key (unknown, unavailable or a local panel)")
+        run = run_refresh(s, keys=wanted, vintages=vintages, trigger="cli")
         print(f"Run {run.id} [{run.mode}] {run.status}: {run.indicators_succeeded} succeeded, {run.indicators_failed} failed")
         for log in run.logs:
             if log.status != "success":
@@ -55,7 +79,8 @@ def cmd_refresh_local(panels: str | None) -> None:
     from app.pipeline.panels import run_panels
 
     with session_scope() as s:
-        run = run_panels(s, keys=panels.split(",") if panels else None, trigger="cli")
+        _sync_first(s)
+        run = run_panels(s, keys=_split_keys(panels), trigger="cli")
         print(f"Run {run.id} [local] {run.status}: {run.indicators_succeeded} place series loaded, {run.indicators_failed} failed")
         if run.message:
             print(run.message.rstrip())
@@ -123,10 +148,10 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("status")
     sub.add_parser("gen-docs")
     r = sub.add_parser("refresh")
-    r.add_argument("--keys", help="comma-separated indicator keys (default: all)")
+    r.add_argument("--keys", nargs="+", help="comma-separated indicator keys (default: all)")
     r.add_argument("--vintages", action="store_true", help="fetch ALFRED vintage history for vintage-tracked indicators")
     rl = sub.add_parser("refresh-local", help="refresh state and metro housing series (geographic panels)")
-    rl.add_argument("--panels", help="comma-separated panel keys (default: all; see catalog/panels.yaml)")
+    rl.add_argument("--panels", nargs="+", help="comma-separated panel keys (default: all; see catalog/panels.yaml)")
     v = sub.add_parser("verify-sources", help="fetch (without storing) every indicator of the given sources")
     v.add_argument("--sources", help="comma-separated source codes (default: every source except fred)")
     a = p.parse_args(argv)
@@ -150,9 +175,9 @@ def main(argv: list[str] | None = None) -> None:
         write(target)
         print(f"Wrote {target}")
     elif a.cmd == "refresh":
-        cmd_refresh(a.keys, a.vintages)
+        cmd_refresh(" ".join(a.keys) if a.keys else None, a.vintages)
     elif a.cmd == "refresh-local":
-        cmd_refresh_local(a.panels)
+        cmd_refresh_local(" ".join(a.panels) if a.panels else None)
     elif a.cmd == "verify-sources":
         sys.exit(cmd_verify_sources(a.sources))
 

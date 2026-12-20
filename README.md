@@ -133,7 +133,7 @@ Tests use small FRED-shaped fixtures; they never touch the real database.
 1. Add an entry to `backend/app/catalog/indicators.yaml` (key, name, `source: fred`,
    `series_id`, category, frequency, units, plus description/why/limitations).
 2. Add the key to a section in `backend/app/catalog/dashboards.yaml`.
-3. `python -m app.cli sync-catalog` then `python -m app.cli refresh --keys <key>`.
+3. `python -m app.cli refresh --keys <key>` (it loads catalog changes first; keys may be separated by commas or spaces).
 4. `python -m app.cli gen-docs` to regenerate DATA_DICTIONARY.md.
 
 No code changes are needed; the dashboard, drill-down, analytics and quality checks pick it up.

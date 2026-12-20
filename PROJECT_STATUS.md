@@ -55,7 +55,7 @@ be built out on.
 
 **Personal tools (part of Phase 5)**: mortgage payment/amortization with extra principal and escrow; purchasing-power calculator.
 
-**Tests**: 65 backend tests (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
+**Tests**: 64 backend tests (incl. local housing connectors, panels pipeline and location API) (incl. Phase 2 connectors against recorded-shape responses) (incl. call-out rules) (catalog consistency, FRED parsing/pagination/errors/retries/vintage merge/publisher, ingestion/revisions/as-of queries/retention/failure isolation/outliers, transforms, statistics, finance math, status rules, recession signals, cycle alignment, API endpoints incl. CSV and watchlists). Frontend type-checks and builds.
 
 ## Verification status — read this
 
